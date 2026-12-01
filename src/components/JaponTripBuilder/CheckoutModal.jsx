@@ -30,6 +30,8 @@ export default function CheckoutModal({
     pendingTour = null,
     onConfirmTour = () => {},
     isWhatsAppMode = false,
+    anticipoAmount = null,
+    departureDate = null,
 }) {
     if (!isOpen) return null
 
@@ -145,22 +147,32 @@ export default function CheckoutModal({
     const calculateMaxAllowedInstallments = () => {
         const today = new Date()
         let targetDate = null
-        const text = `${season?.name || ''} ${season?.key || ''} ${desglose || ''}`.toLowerCase()
 
-        if (text.includes('2026') && (text.includes('oct') || text.includes('otoño') || text.includes('momiji'))) {
-            targetDate = new Date(2026, 9, 15)
-        } else if (text.includes('2026') && (text.includes('nov') || text.includes('noviembre'))) {
-            targetDate = new Date(2026, 10, 15)
-        } else if (text.includes('2026') && (text.includes('dic') || text.includes('diciembre'))) {
-            targetDate = new Date(2026, 11, 15)
-        } else if (text.includes('2027') && (text.includes('mar') || text.includes('sakura') || text.includes('primavera') || text.includes('abr'))) {
-            targetDate = new Date(2027, 2, 22)
-        } else if (text.includes('2027') && (text.includes('jul') || text.includes('ago') || text.includes('verano'))) {
-            targetDate = new Date(2027, 6, 15)
-        } else {
-            if (season?.key === 'momiji') targetDate = new Date(2026, 9, 15)
-            else if (season?.key === 'sakura') targetDate = new Date(2027, 2, 22)
-            else targetDate = new Date(today.getFullYear(), today.getMonth() + 6, 1)
+        if (departureDate && typeof departureDate === 'string') {
+            const parts = departureDate.split('-').map(Number)
+            if (parts.length === 3 && !parts.some(isNaN)) {
+                targetDate = new Date(parts[0], parts[1] - 1, parts[2])
+            }
+        }
+
+        if (!targetDate) {
+            const text = `${season?.name || ''} ${season?.key || ''} ${desglose || ''}`.toLowerCase()
+
+            if (text.includes('2026') && (text.includes('oct') || text.includes('otoño') || text.includes('momiji'))) {
+                targetDate = new Date(2026, 9, 15)
+            } else if (text.includes('2026') && (text.includes('nov') || text.includes('noviembre'))) {
+                targetDate = new Date(2026, 10, 15)
+            } else if (text.includes('2026') && (text.includes('dic') || text.includes('diciembre'))) {
+                targetDate = new Date(2026, 11, 15)
+            } else if (text.includes('2027') && (text.includes('mar') || text.includes('sakura') || text.includes('primavera') || text.includes('abr'))) {
+                targetDate = new Date(2027, 2, 22)
+            } else if (text.includes('2027') && (text.includes('jul') || text.includes('ago') || text.includes('verano'))) {
+                targetDate = new Date(2027, 6, 15)
+            } else {
+                if (season?.key === 'momiji') targetDate = new Date(2026, 9, 15)
+                else if (season?.key === 'sakura') targetDate = new Date(2027, 2, 22)
+                else targetDate = new Date(today.getFullYear(), today.getMonth() + 6, 1)
+            }
         }
 
         const monthDiff = (targetDate.getFullYear() - today.getFullYear()) * 12 + (targetDate.getMonth() - today.getMonth())
@@ -194,9 +206,10 @@ export default function CheckoutModal({
     }, [isToursSueltos, activeToursList, totalPrice, assistanceType])
 
     // Dynamic Pricing & Invoicing calculations
+    const effectiveAnticipo = (typeof anticipoAmount === 'number' && anticipoAmount > 0) ? anticipoAmount : 5000
     const paymentAmount = isToursSueltos
         ? effectiveTotalPrice
-        : (packagePaymentMode === 'anticipo' ? 5000 : effectiveTotalPrice)
+        : (packagePaymentMode === 'anticipo' ? effectiveAnticipo : effectiveTotalPrice)
 
     const remainder = Math.max(0, effectiveTotalPrice - paymentAmount)
     const effectiveInstallments = Math.min(selectedInstallments, maxInstallments)
@@ -883,7 +896,7 @@ export default function CheckoutModal({
                                                             />
                                                         </div>
                                                         <div style={{ fontWeight: 800, fontSize: '0.88rem', color: '#0f172a' }}>
-                                                            Anticipo $5,000 MXN
+                                                            Anticipo {formatPrice(effectiveAnticipo)} MXN
                                                         </div>
                                                         <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px', lineHeight: 1.3 }}>
                                                             Aparta hoy + 5 Invoices mensuales

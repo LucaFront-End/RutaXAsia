@@ -37,8 +37,12 @@ export default function TourDetail() {
     const [isPdfModalOpen, setIsPdfModalOpen] = useState(false)
     const [isTicketModalOpen, setIsTicketModalOpen] = useState(false)
     const [restrictionModalData, setRestrictionModalData] = useState(null)
+    const [selectedDepartureIdx, setSelectedDepartureIdx] = useState(0)
 
-    useEffect(() => { window.scrollTo(0, 0) }, [slug])
+    useEffect(() => {
+        window.scrollTo(0, 0)
+        setSelectedDepartureIdx(cleanSlug.includes('-2-') ? 1 : 0)
+    }, [slug, cleanSlug])
 
     useEffect(() => {
         const onScroll = () => setShowBar(window.scrollY > 500)
@@ -69,23 +73,47 @@ export default function TourDetail() {
         )
     }
 
-    const waMsg = `SW-Hola! Quiero info sobre el tour "${tour.title}" (${tour.date})` + (tour.anticipoText ? ` [${tour.anticipoText}]` : '')
-    const waLink = `${WHATSAPP_BASE}${encodeURIComponent(waMsg)}`
-    const priceDisplay = tour.priceMXN ? `${tour.price} / ${tour.priceMXN}` : tour.price
-    const isSoldOut = tour.soldOut || tour.spotsLeft === 0
+    const hasDepartures = Array.isArray(tour.departures) && tour.departures.length > 1
+    const activeDep = hasDepartures ? (tour.departures[selectedDepartureIdx] || tour.departures[0]) : null
+    const effectiveTour = activeDep
+        ? {
+            ...tour,
+            date: activeDep.date,
+            startDate: activeDep.startDate,
+            price: activeDep.price,
+            priceNum: activeDep.priceNum,
+            priceMXN: null,
+            priceSubtext: activeDep.priceSubtext,
+            anticipoText: activeDep.anticipoText,
+            anticipoDisplay: activeDep.anticipoDisplay,
+            anticipoNum: activeDep.anticipoNum,
+            pdfUrl: activeDep.pdfUrl,
+            titleWithDate: `${tour.title} (${activeDep.shortDate})`,
+        }
+        : {
+            ...tour,
+            titleWithDate: tour.title,
+        }
 
-    // Parse price to numeric for FloatingTicket safely
+    const waMsg = `SW-Hola! Quiero info sobre el tour "${effectiveTour.titleWithDate}" (${effectiveTour.date})` + (effectiveTour.anticipoText ? ` [${effectiveTour.anticipoText}]` : '')
+    const waLink = `${WHATSAPP_BASE}${encodeURIComponent(waMsg)}`
+    const priceDisplay = effectiveTour.priceMXN ? `${effectiveTour.price} / ${effectiveTour.priceMXN}` : effectiveTour.price
+    const isSoldOut = effectiveTour.soldOut || effectiveTour.spotsLeft === 0
+
+    // Parse price to numeric for FloatingTicket safely (prefer numeric priceNum first)
     let basePriceNum = 0
-    if (typeof tour.priceMXN === 'number') {
-        basePriceNum = tour.priceMXN
-    } else if (tour.priceMXN && typeof tour.priceMXN === 'string') {
-        const cleaned = tour.priceMXN.replace(/[^0-9.]/g, '')
+    if (typeof effectiveTour.priceNum === 'number' && effectiveTour.priceNum > 0) {
+        basePriceNum = effectiveTour.priceNum
+    } else if (typeof effectiveTour.priceMXN === 'number') {
+        basePriceNum = effectiveTour.priceMXN
+    } else if (effectiveTour.priceMXN && typeof effectiveTour.priceMXN === 'string') {
+        const cleaned = effectiveTour.priceMXN.replace(/[^0-9.]/g, '')
         basePriceNum = parseFloat(cleaned) || 0
     }
-    if (!basePriceNum && typeof tour.price === 'number') {
-        basePriceNum = tour.price
-    } else if (!basePriceNum && tour.price && typeof tour.price === 'string') {
-        const cleaned = tour.price.replace(/[^0-9.]/g, '')
+    if (!basePriceNum && typeof effectiveTour.price === 'number') {
+        basePriceNum = effectiveTour.price
+    } else if (!basePriceNum && effectiveTour.price && typeof effectiveTour.price === 'string') {
+        const cleaned = effectiveTour.price.replace(/[^0-9.]/g, '')
         basePriceNum = parseFloat(cleaned) || 0
     }
 
@@ -95,8 +123,8 @@ export default function TourDetail() {
     const totalPrice = basePriceNum
 
     const handleReserveClick = () => {
-        if (tour?.startDate) {
-            const check = checkTourDateRestrictions(tour.startDate, tour.title)
+        if (effectiveTour?.startDate) {
+            const check = checkTourDateRestrictions(effectiveTour.startDate, effectiveTour.titleWithDate)
             if (check.isRestricted) {
                 setRestrictionModalData(check)
                 return
@@ -108,28 +136,52 @@ export default function TourDetail() {
     return (
         <>
             <Helmet>
-                <title>{tour.seoTitle}</title>
-                <meta name="description" content={tour.seoDescription} />
+                <title>{effectiveTour.seoTitle}</title>
+                <meta name="description" content={effectiveTour.seoDescription} />
             </Helmet>
 
 
             {/* ===== 1. CINEMATIC HERO — Full screen ===== */}
             <section className="td-hero">
-                <img src={tour.heroImage} alt={tour.title} className="td-hero-img" />
+                <img src={effectiveTour.heroImage} alt={effectiveTour.title} className="td-hero-img" />
                 <div className="td-hero-vignette" />
                 <div className="td-hero-inner container">
                     <nav className="td-crumb">
-                        <Link to="/">Inicio</Link><span>/</span><span>Tours</span><span>/</span><span>{tour.title}</span>
+                        <Link to="/">Inicio</Link><span>/</span><span>Tours</span><span>/</span><span>{effectiveTour.title}</span>
                     </nav>
-                    {tour.badge && <span className="td-pill">{tour.badge}</span>}
-                    <h1 className="td-hero-h1">{tour.title}</h1>
-                    <p className="td-hero-sub">{tour.tagline}</p>
+                    {effectiveTour.badge && <span className="td-pill">{effectiveTour.badge}</span>}
+                    <h1 className="td-hero-h1">{effectiveTour.title}</h1>
+                    <p className="td-hero-sub">{effectiveTour.tagline}</p>
                     <div className="td-hero-chips">
-                        {tour.flagIcons?.map((f, i) => <img key={i} src={`https://flagcdn.com/w40/${f.code}.png`} alt={f.name} className="td-chip-flag" />)}
-                        <span className="td-chip">📅 {tour.date}</span>
-                        <span className="td-chip">⏱ {tour.duration}</span>
-                        <span className="td-chip">🏙️ {tour.cities}</span>
+                        {effectiveTour.flagIcons?.map((f, i) => <img key={i} src={`https://flagcdn.com/w40/${f.code}.png`} alt={f.name} className="td-chip-flag" />)}
+                        <span className="td-chip">📅 {effectiveTour.date}</span>
+                        <span className="td-chip">⏱ {effectiveTour.duration}</span>
+                        <span className="td-chip">🏙️ {effectiveTour.cities}</span>
                     </div>
+
+                    {hasDepartures && (
+                        <div className="td-departure-selector" role="group" aria-label="Selecciona tu fecha de salida">
+                            {tour.departures.map((dep, idx) => {
+                                const isActive = idx === selectedDepartureIdx
+                                return (
+                                    <button
+                                        key={dep.id}
+                                        type="button"
+                                        className={`td-dep-card${isActive ? ' td-dep-card--active' : ''}`}
+                                        onClick={() => setSelectedDepartureIdx(idx)}
+                                    >
+                                        <span className="td-dep-label">{dep.label}</span>
+                                        <span className="td-dep-date">📅 {dep.date}</span>
+                                        <div className="td-dep-meta">
+                                            <strong className="td-dep-price">{dep.price}</strong>
+                                            <span className="td-dep-anticipo">Anticipo {dep.anticipoDisplay}</span>
+                                        </div>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    )}
+
                     <div className="td-hero-cta-row" style={{ flexWrap: 'wrap', gap: '12px' }}>
                         {!isSoldOut ? (
                             <button
@@ -151,18 +203,18 @@ export default function TourDetail() {
                         >
                             📄 Descargar Itinerario PDF
                         </button>
-                        {tour.priceMXN && (
-                            <span className="td-price-alt">{tour.priceMXN}</span>
+                        {(effectiveTour.priceMXN || effectiveTour.price) && (
+                            <span className="td-price-alt">{effectiveTour.priceMXN || effectiveTour.price}</span>
                         )}
-                        {!tour.groupLimit && tour.spotsLeft > 0 && tour.spotsLeft <= 6 && (
-                            <span className="td-spots"><span className="td-spots-dot" />Solo {tour.spotsLeft} lugares</span>
+                        {!effectiveTour.groupLimit && effectiveTour.spotsLeft > 0 && effectiveTour.spotsLeft <= 6 && (
+                            <span className="td-spots"><span className="td-spots-dot" />Solo {effectiveTour.spotsLeft} lugares</span>
                         )}
                     </div>
-                    {(tour.priceSubtext || tour.anticipoText || tour.groupLimit) && !isSoldOut && (
+                    {(effectiveTour.priceSubtext || effectiveTour.anticipoText || effectiveTour.groupLimit) && !isSoldOut && (
                         <div className="td-hero-pricing-details">
-                            {tour.priceSubtext && <span className="td-pricing-tag">{tour.priceSubtext}</span>}
-                            {tour.anticipoText && <span className="td-pricing-tag">{tour.anticipoText}</span>}
-                            {tour.groupLimit && <span className="td-pricing-tag td-pricing-tag--urgent">{tour.groupLimit}</span>}
+                            {effectiveTour.priceSubtext && <span className="td-pricing-tag">{effectiveTour.priceSubtext}</span>}
+                            {effectiveTour.anticipoText && <span className="td-pricing-tag">{effectiveTour.anticipoText}</span>}
+                            {effectiveTour.groupLimit && <span className="td-pricing-tag td-pricing-tag--urgent">{effectiveTour.groupLimit}</span>}
                         </div>
                     )}
                 </div>
@@ -313,7 +365,11 @@ export default function TourDetail() {
                             📄 Descargar Itinerario en PDF
                         </button>
                     </div>
-                    {tour.priceMXN && <p className="td-bottom-price-alt">{tour.priceMXN}</p>}
+                    {(effectiveTour.priceMXN || hasDepartures) && (
+                        <p className="td-bottom-price-alt">
+                            {effectiveTour.priceMXN || `${effectiveTour.date} · ${effectiveTour.price}`}
+                        </p>
+                    )}
                 </div>
             </section>
 
@@ -321,8 +377,8 @@ export default function TourDetail() {
             <div className={`td-float ${showBar ? 'td-float--show' : ''}`}>
                 <div className="td-float-inner container">
                     <div className="td-float-left">
-                        <strong>{tour.title}</strong>
-                        <span>{tour.date} · {tour.duration} {tour.anticipoText ? `(${tour.anticipoText})` : ''}</span>
+                        <strong>{effectiveTour.title}</strong>
+                        <span>{effectiveTour.date} · {effectiveTour.duration} {effectiveTour.anticipoText ? `(${effectiveTour.anticipoText})` : ''}</span>
                     </div>
                     <div className="td-float-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                         <button
@@ -333,7 +389,7 @@ export default function TourDetail() {
                         >
                             📄 Itinerario PDF
                         </button>
-                        <span className="td-float-price">{tour.price}</span>
+                        <span className="td-float-price">{effectiveTour.price}</span>
                         <button
                             type="button"
                             className="td-float-btn"
@@ -359,29 +415,44 @@ export default function TourDetail() {
                         </button>
                         <div className="td-ticket-modal-header">
                             <span className="td-ticket-modal-tag">🎟️ Desglose de Reserva</span>
-                            <h3 className="td-ticket-modal-title">{tour.title}</h3>
-                            <p className="td-ticket-modal-sub">{tour.date} · {tour.duration}</p>
+                            <h3 className="td-ticket-modal-title">{effectiveTour.title}</h3>
+                            <p className="td-ticket-modal-sub">{effectiveTour.date} · {effectiveTour.duration}</p>
                         </div>
                         <div className="td-ticket-modal-body">
+                            {hasDepartures && (
+                                <div className="td-modal-dep-tabs" role="group" aria-label="Cambiar fecha de salida">
+                                    {tour.departures.map((dep, idx) => (
+                                        <button
+                                            key={dep.id}
+                                            type="button"
+                                            className={`td-modal-dep-tab${idx === selectedDepartureIdx ? ' td-modal-dep-tab--active' : ''}`}
+                                            onClick={() => setSelectedDepartureIdx(idx)}
+                                        >
+                                            <span>{dep.shortDate}</span>
+                                            <strong>{dep.price}</strong>
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <FloatingTicket
-                                season={{ name: tour.title, colors: { primary: '#dc2626' } }}
-                                temporadaKey="sakura"
+                                season={{ name: effectiveTour.titleWithDate, colors: { primary: '#dc2626' } }}
+                                temporadaKey={effectiveTour.temporada || 'sakura'}
                                 estilo="Reserva"
                                 selectorData={selectorData}
-                                tourDate={tour.date}
-                                selectedPkg={{ days: tour.duration, priceNum: basePriceNum, name: tour.title }}
-                                includedExps={tour.includes || []}
+                                tourDate={effectiveTour.date}
+                                selectedPkg={{ days: effectiveTour.duration, priceNum: basePriceNum, name: effectiveTour.titleWithDate }}
+                                includedExps={effectiveTour.includes || []}
                                 addedItems={[]}
                                 selectedComps={[]}
                                 basePrice={basePriceNum}
                                 extraTotal={0}
-                                anticipoText={tour.anticipoText}
-                                anticipoDisplay={tour.anticipoDisplay}
+                                anticipoText={effectiveTour.anticipoText}
+                                anticipoDisplay={effectiveTour.anticipoDisplay}
                                 hideQuantity={true}
-                                customReserveBtnText={tour.anticipoDisplay ? `Apartar Online (${tour.anticipoDisplay})` : 'Apartar con Pago Online'}
+                                customReserveBtnText={effectiveTour.anticipoDisplay ? `Apartar Online (${effectiveTour.anticipoDisplay})` : 'Apartar con Pago Online'}
                                 onOpenCheckout={() => {
-                                    if (tour?.startDate) {
-                                        const check = checkTourDateRestrictions(tour.startDate, tour.title)
+                                    if (effectiveTour?.startDate) {
+                                        const check = checkTourDateRestrictions(effectiveTour.startDate, effectiveTour.titleWithDate)
                                         if (check.isRestricted) {
                                             setIsTicketModalOpen(false)
                                             setRestrictionModalData(check)
@@ -415,14 +486,16 @@ export default function TourDetail() {
             <CheckoutModal
                 isOpen={isCheckoutOpen}
                 onClose={() => setIsCheckoutOpen(false)}
-                season={{ name: tour.title, colors: { primary: '#dc2626' } }}
+                season={{ name: effectiveTour.titleWithDate, colors: { primary: '#dc2626' } }}
                 estilo="Reserva"
                 totalPrice={totalPrice}
+                anticipoAmount={effectiveTour.anticipoNum || null}
+                departureDate={effectiveTour.startDate || null}
                 desglose={
-                    `Tour: ${tour.title}. ` +
-                    `Fecha: ${tour.date}. ` +
-                    `Duración: ${tour.duration}. ` +
-                    (tour.anticipoText ? `Plan: ${tour.anticipoText}. ` : '')
+                    `Tour: ${effectiveTour.titleWithDate}. ` +
+                    `Fecha: ${effectiveTour.date}. ` +
+                    `Duración: ${effectiveTour.duration}. ` +
+                    (effectiveTour.anticipoText ? `Plan: ${effectiveTour.anticipoText}. ` : '')
                 }
             />
 
@@ -430,7 +503,7 @@ export default function TourDetail() {
             <DownloadItineraryModal
                 isOpen={isPdfModalOpen}
                 onClose={() => setIsPdfModalOpen(false)}
-                tour={tour}
+                tour={{ ...effectiveTour, title: effectiveTour.titleWithDate }}
             />
 
             {/* 15 Days Cushion Lead-Time Restriction Modal */}

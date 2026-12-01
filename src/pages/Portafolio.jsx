@@ -38,7 +38,7 @@ const ALBUM_METADATA = {
         badge: 'Japón Momiji · Otoño Rojo',
         location: 'Tokio, Kioto, Kamakura & Nikko',
         desc: 'Los colores rojizos y dorados del Momiji en su máximo esplendor, clima templado y baños termales tradicionales Onsen.',
-        tourLink: '/tours/octubre-japon-2026',
+        tourLink: '/tours/octubre-japon-2027',
         tourLabel: 'Ver Tour Otoño',
     },
     'General': {
@@ -95,7 +95,7 @@ const EDITIONS = [
         dates: '16 Oct — 15 Mar',
         desc: 'Los templos milenarios teñidos de rojo y oro, clima templado perfecto para caminar y aguas termales Onsen.',
         badge: '🍁 Otoño / Invierno',
-        link: '/tours/octubre-japon-2026',
+        link: '/tours/octubre-japon-2027',
     },
     {
         name: 'Corea del Sur K-Culture',

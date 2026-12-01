@@ -21,8 +21,8 @@ export default function ViajesCorea() {
     return (
         <>
             <Helmet>
-                <title>Viajes a Corea del Sur desde México — Tours 2026 | RutaXAsia</title>
-                <meta name="description" content="Descubre todos nuestros viajes a Corea del Sur desde México. Seúl, Busan, Jeju. Tours grupales todo incluido con guía en español. RutaXAsia." />
+                <title>Viajes a Corea del Sur desde México — Tours 2027 | RutaXAsia</title>
+                <meta name="description" content="Descubre todos nuestros viajes a Corea del Sur desde México. Seúl, Busan, Jeju, Suwon y Gyeongju. Tours grupales todo incluido con guía en español. RutaXAsia." />
             </Helmet>
 
             {/* Hero */}
@@ -34,7 +34,7 @@ export default function ViajesCorea() {
                 <div className="viajes-hero-content container">
                     <span className="viajes-hero-tag">🇰🇷 Corea del Sur</span>
                     <h1 className="viajes-hero-title">Viajes a <span>Corea</span></h1>
-                    <p className="viajes-hero-subtitle">Palacios, K-culture, street food y playas paradisíacas. Descubrí Seúl, Busan y Jeju.</p>
+                    <p className="viajes-hero-subtitle">Palacios, K-culture, street food y paisajes inolvidables. Descubrí Seúl, Busan, Jeju, Suwon y Gyeongju.</p>
                 </div>
             </section>
 
@@ -67,7 +67,7 @@ export default function ViajesCorea() {
                 <div className="container">
                     <div className="section-header" data-animate="fade-up">
                         <span className="section-tag">Tours Disponibles</span>
-                        <h2 className="section-title">Viajes a Corea <span className="text-accent">2026</span></h2>
+                        <h2 className="section-title">Viajes a Corea <span className="text-accent">2027</span></h2>
                         <p className="section-subtitle">Todos los tours que incluyen Corea del Sur en su recorrido.</p>
                     </div>
                     <div className="bp-grid">

@@ -6,12 +6,14 @@ import './Header.css'
 const WHATSAPP_URL = 'https://wa.me/525657929121?text=SW-Hola%20quiero%20cotizar%20un%20viaje'
 
 const TOUR_LINKS = [
-    { slug: 'sakura-2027', title: 'Sakura 2027', flag: 'jp', sub: 'Japón · 22 Marzo – 2 Abril 2027' },
-    { slug: 'octubre-japon-2026', title: 'Japón Octubre', flag: 'jp', sub: 'Japón · 2 – 13 Octubre 2026' },
-    { slug: 'tokio-compras-sabores-2026', title: 'Tokio Compras & Sabores', flag: 'jp', sub: 'Tokio · 26 Nov – 5 Dic 2026' },
     { slug: 'ano-nuevo-japon-2027', title: 'Año Nuevo en Japón 2027', flag: 'jp', sub: 'Japón · 27 Dic 2026 – 7 Ene 2027' },
-    { slug: 'japon-corea-2026', title: 'Japón y Corea', flag: 'jp', sub: 'Japón & Corea · 17 – 30 Octubre 2026' },
-    { slug: 'corea-otono-2026', title: 'Corea en Otoño', flag: 'kr', sub: 'Corea del Sur · 27 Oct – 7 Nov 2026' },
+    { slug: 'sakura-2027', title: 'Sakura 2027 (2 salidas)', flag: 'jp', sub: 'Japón · 22 Mar – 2 Abr · 29 Mar – 9 Abr' },
+    { slug: 'japon-corea-primavera-2027', title: 'Japón y Corea Primavera', flag: 'jp', flags: ['jp', 'kr'], sub: 'Japón & Corea · 16 – 29 Mayo 2027' },
+    { slug: 'corea-primavera-2027', title: 'Corea en Primavera 2027', flag: 'kr', sub: 'Corea del Sur · 31 May – 11 Jun 2027' },
+    { slug: 'verano-japon-2027', title: 'Verano en Japón 2027 (2 salidas)', flag: 'jp', sub: 'Japón · 4 – 17 Jul · 18 – 31 Jul 2027' },
+    { slug: 'octubre-japon-2027', title: 'Vive Japón Octubre 2027', flag: 'jp', sub: 'Japón · 4 – 15 Octubre 2027' },
+    { slug: 'japon-corea-otono-2027', title: 'Japón y Corea Otoño 2027', flag: 'jp', flags: ['jp', 'kr'], sub: 'Japón & Corea · 18 – 31 Octubre 2027' },
+    { slug: 'corea-otono-2027', title: 'Corea en Otoño 2027', flag: 'kr', sub: 'Corea del Sur · 3 – 14 Noviembre 2027' },
 ]
 
 function Header() {
@@ -91,7 +93,11 @@ function Header() {
                                     className="nav-dropdown-item"
                                     onClick={closeMenu}
                                 >
-                                    <img src={`https://flagcdn.com/w40/${t.flag}.png`} alt="" className="nav-dropdown-flag" />
+                                    <div style={{ display: 'flex', gap: '3px', flexShrink: 0 }}>
+                                        {(t.flags || [t.flag]).map((f) => (
+                                            <img key={f} src={`https://flagcdn.com/w40/${f}.png`} alt="" className="nav-dropdown-flag" />
+                                        ))}
+                                    </div>
                                     <div>
                                         <span className="nav-dropdown-title">{t.title}</span>
                                         <span className="nav-dropdown-sub">{t.sub}</span>

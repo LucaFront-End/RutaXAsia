@@ -43,7 +43,7 @@ export default function DownloadItineraryModal({ isOpen, onClose, tour }) {
 
         setSubmitting(true)
 
-        const pdfUrl = tour.pdfUrl || '/pdf/itinerario-japon-octubre-2026.pdf'
+        const pdfUrl = tour.pdfUrl || '/pdf/itinerario-vive-japon-octubre-2027.pdf'
 
         try {
             // 1. Save to CMS
@@ -205,7 +205,7 @@ export default function DownloadItineraryModal({ isOpen, onClose, tour }) {
                             La descarga de tu itinerario de <strong>{tour.title}</strong> ha comenzado. También hemos enviado una copia a <strong>{formData.correo}</strong>.
                         </p>
                         <a
-                            href={tour.pdfUrl || '/pdf/itinerario-japon-octubre-2026.pdf'}
+                            href={tour.pdfUrl || '/pdf/itinerario-vive-japon-octubre-2027.pdf'}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="pdf-modal-submit-btn"

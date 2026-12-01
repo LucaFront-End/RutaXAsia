@@ -137,6 +137,7 @@ export default function TemporadaToursLanding() {
         .map(slug => ({ slug, ...TOURS[slug] }))
         .filter(t => {
             if (!t || !t.flagIcons?.some(f => f.code === 'jp')) return false
+            if (t.temporada) return t.temporada === season.key
             const text = `${t.slug} ${t.title || ''} ${t.subtitle || ''} ${t.tagline || ''} ${t.badge || ''} ${t.date || ''}`.toLowerCase()
             return season.matchTour(t, text)
         })
