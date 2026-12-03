@@ -34,6 +34,8 @@ export default function CheckoutModal({
     isWhatsAppMode = false,
     anticipoAmount = null,
     departureDate = null,
+    selectedPkg = null,
+    extraTotal = 0,
 }) {
     if (!isOpen) return null
 
@@ -42,6 +44,7 @@ export default function CheckoutModal({
         currency,
         effectiveRate,
         formatPrice: formatContextPrice,
+        hideCurrencySwitcher,
     } = useTripSearch() || {}
     const isToursSueltos = estilo === 'Tours Sueltos'
 
@@ -231,10 +234,17 @@ export default function CheckoutModal({
     const monthlyInstallment = installmentsCount > 0 ? Math.round(remainder / installmentsCount) : 0
     const generarInvoiceMensual = !isToursSueltos && packagePaymentMode === 'anticipo'
 
+    const exactPkgTotalUsd =
+        !isToursSueltos &&
+        typeof selectedPkg?.precioUsd === 'number' &&
+        selectedPkg.precioUsd > 0
+            ? (selectedPkg.precioUsd + ((Number(extraTotal) || 0) / (effectiveRate || 20.55))) * totalTravelers
+            : undefined
+
     const formatPrice = (n) => `$${(n || 0).toLocaleString('es-MX')}`
-    const displayMoney = (amountMxn) => {
+    const displayMoney = (amountMxn, opts = {}) => {
         if (typeof formatContextPrice === 'function') {
-            return formatContextPrice(amountMxn, { showCode: true })
+            return formatContextPrice(amountMxn, { showCode: true, ...opts })
         }
         return `${formatPrice(amountMxn)} MXN`
     }
@@ -965,7 +975,7 @@ export default function CheckoutModal({
                                                             Pago Total Completo
                                                         </div>
                                                         <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px', lineHeight: 1.3 }}>
-                                                            {displayMoney(effectiveTotalPrice)} de contado
+                                                            {displayMoney(effectiveTotalPrice, { priceUsd: exactPkgTotalUsd })} de contado
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1034,11 +1044,11 @@ export default function CheckoutModal({
                                             <>
                                                 <div className="jtb-checkout-summary-row">
                                                     <span>Total Estimado del Viaje:</span>
-                                                    <span>{displayMoney(effectiveTotalPrice)}</span>
+                                                    <span>{displayMoney(effectiveTotalPrice, { priceUsd: exactPkgTotalUsd })}</span>
                                                 </div>
                                                 <div className="jtb-checkout-summary-row">
                                                     <span>Saldo Restante a Financiar:</span>
-                                                    <span>{displayMoney(remainder)}</span>
+                                                    <span>{displayMoney(remainder, { priceUsd: typeof exactPkgTotalUsd === 'number' ? Math.max(0, exactPkgTotalUsd - (effectiveAnticipo / (effectiveRate || 20.55))) : undefined })}</span>
                                                 </div>
                                                 <div className="jtb-checkout-summary-row">
                                                     <span>Plan de Mensualidades:</span>
@@ -1056,10 +1066,10 @@ export default function CheckoutModal({
                                                     : (packagePaymentMode === 'anticipo' ? 'Monto a Pagar Hoy (Anticipo):' : 'Total a Pagar en Línea (100%):')}
                                             </span>
                                             <span style={{ color: 'var(--color-primary, #e11d48)', fontWeight: 900, fontSize: '1.25rem' }}>
-                                                {displayMoney(paymentAmount)}
+                                                {displayMoney(paymentAmount, { priceUsd: packagePaymentMode === 'completo' ? exactPkgTotalUsd : undefined })}
                                             </span>
                                         </div>
-                                        {currency === 'USD' && effectiveRate > 0 && (
+                                        {currency === 'USD' && effectiveRate > 0 && !hideCurrencySwitcher && (
                                             <div className="jtb-checkout-summary-row" style={{ fontSize: '0.76rem', color: '#475569', marginTop: '4px' }}>
                                                 <span>Equivalente procesado en pasarela Wix (TC ${effectiveRate.toFixed(2)}):</span>
                                                 <strong style={{ color: '#0f172a' }}>
@@ -1083,12 +1093,12 @@ export default function CheckoutModal({
                                             isWhatsAppMode ? (
                                                 <span>💬 <strong>Atención Directa por WhatsApp:</strong> Al hacer clic serás transferido a nuestro WhatsApp oficial con tu itinerario listo. Nuestro equipo te confirmará disponibilidad y te brindará asistencia personalizada inmediata.</span>
                                             ) : (
-                                                <span>🔒 <strong>Pago Seguro en Línea (Wix Payments):</strong> Pagarás <strong>{displayMoney(paymentAmount)}</strong>{currency === 'USD' ? ` (${formatPrice(paymentAmount)} MXN en pasarela)` : ''} en Wix Checkout para confirmar y asegurar de inmediato la reserva de tus tours seleccionados.</span>
+                                                <span>🔒 <strong>Pago Seguro en Línea (Wix Payments):</strong> Pagarás <strong>{displayMoney(paymentAmount)}</strong>{currency === 'USD' && !hideCurrencySwitcher ? ` (${formatPrice(paymentAmount)} MXN en pasarela)` : ''} en Wix Checkout para confirmar y asegurar de inmediato la reserva de tus tours seleccionados.</span>
                                             )
                                         ) : (packagePaymentMode === 'anticipo' ? (
-                                            <span>📧 <strong>Apartado + Invoicing Automático:</strong> Pagarás tu anticipo de <strong>{displayMoney(effectiveAnticipo)}</strong>{currency === 'USD' ? ` (${formatPrice(effectiveAnticipo)} MXN en pasarela)` : ''} en la pasarela segura de Wix para congelar tu tarifa. El saldo se liquidará mediante <strong>{effectiveInstallments} facturas mensuales de {displayMoney(monthlyInstallment)}</strong> enviadas a <strong>{correo}</strong>.</span>
+                                            <span>📧 <strong>Apartado + Invoicing Automático:</strong> Pagarás tu anticipo de <strong>{displayMoney(effectiveAnticipo)}</strong>{currency === 'USD' && !hideCurrencySwitcher ? ` (${formatPrice(effectiveAnticipo)} MXN en pasarela)` : ''} en la pasarela segura de Wix para congelar tu tarifa. El saldo se liquidará mediante <strong>{effectiveInstallments} facturas mensuales de {displayMoney(monthlyInstallment)}</strong> enviadas a <strong>{correo}</strong>.</span>
                                         ) : (
-                                            <span>🔒 <strong>Liquidación Total:</strong> Pagarás <strong>{displayMoney(paymentAmount)}</strong>{currency === 'USD' ? ` (${formatPrice(paymentAmount)} MXN en pasarela)` : ''} en Wix Checkout para dejar tu viaje liquidado al 100% sin cuotas pendientes.</span>
+                                            <span>🔒 <strong>Liquidación Total:</strong> Pagarás <strong>{displayMoney(paymentAmount, { priceUsd: exactPkgTotalUsd })}</strong>{currency === 'USD' && !hideCurrencySwitcher ? ` (${formatPrice(paymentAmount)} MXN en pasarela)` : ''} en Wix Checkout para dejar tu viaje liquidado al 100% sin cuotas pendientes.</span>
                                         ))}
                                     </div>
 
@@ -1170,7 +1180,7 @@ export default function CheckoutModal({
                                                     ? `💳 Pagar Total de ${displayMoney(paymentAmount)} en Wix`
                                                     : (packagePaymentMode === 'anticipo'
                                                         ? `💳 Pagar Anticipo de ${displayMoney(effectiveAnticipo)} en Wix`
-                                                        : `💳 Pagar Total de ${displayMoney(paymentAmount)} en Wix`)}
+                                                        : `💳 Pagar Total de ${displayMoney(paymentAmount, { priceUsd: exactPkgTotalUsd })} en Wix`)}
                                             </button>
 
                                             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -1216,7 +1226,7 @@ export default function CheckoutModal({
                         <div className="jtb-checkout-loader" />
                         <h3 style={{ marginTop: '16px', fontSize: '1.2rem', fontWeight: 800 }}>Redirigiendo a Wix Checkout...</h3>
                         <p style={{ color: '#64748b', fontSize: '0.88rem', marginBottom: '16px' }}>
-                            Te estamos transfiriendo a la pasarela segura de Wix para procesar tu pago de <strong>{displayMoney(paymentAmount)}</strong>{currency === 'USD' ? ` (${formatPrice(paymentAmount)} MXN)` : ''}.
+                            Te estamos transfiriendo a la pasarela segura de Wix para procesar tu pago de <strong>{displayMoney(paymentAmount, { priceUsd: packagePaymentMode === 'completo' ? exactPkgTotalUsd : undefined })}</strong>{currency === 'USD' && !hideCurrencySwitcher ? ` (${formatPrice(paymentAmount)} MXN)` : ''}.
                         </p>
                         {resultData?.checkoutUrl && (
                             <a

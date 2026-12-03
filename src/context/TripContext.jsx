@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import { fetchPreciosCategoriasDiasWithMeta } from '../lib/wixClient'
 import { syncSeasonsWithCms, SEASONS_INFO } from '../utils/seasonDates'
 
@@ -42,6 +42,71 @@ function readStoredFxRate() {
         // ignore storage errors
     }
     return null
+}
+
+function formatPriceValue(amountMxn, currency, effectiveRate, opts = {}) {
+    const decimals = typeof opts?.decimals === 'number' ? opts.decimals : 0
+    const rawMxn = Number(amountMxn)
+    const safeMxn = Number.isFinite(rawMxn) ? rawMxn : 0
+
+    if (currency === 'USD') {
+        const useExactUsd =
+            typeof opts?.priceUsd === 'number' &&
+            Number.isFinite(opts.priceUsd) &&
+            opts.priceUsd > 0
+        const rawUsd = useExactUsd ? opts.priceUsd : safeMxn / effectiveRate
+        const roundedUsd =
+            decimals === 0 ? Math.round(rawUsd) : Number(rawUsd.toFixed(decimals))
+        const formatted = roundedUsd.toLocaleString('en-US', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        })
+        return opts?.showCode ? `$${formatted} USD` : `$${formatted}`
+    }
+
+    const roundedMxn =
+        decimals === 0 ? Math.round(safeMxn) : Number(safeMxn.toFixed(decimals))
+    const formatted = roundedMxn.toLocaleString('es-MX', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+    })
+    return opts?.showCode ? `$${formatted} MXN` : `$${formatted}`
+}
+
+function formatPriceString(text, currency, effectiveRate) {
+    if (!text || typeof text !== 'string') {
+        return text || ''
+    }
+    if (currency === 'USD') {
+        let out = text.replace(
+            /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*MXN\b/gi,
+            (match, numStr) => {
+                const n = parseFloat(numStr.replace(/,/g, ''))
+                if (!Number.isFinite(n)) return match
+                const usd = Math.round(n / effectiveRate)
+                return `$${usd.toLocaleString('en-US')} USD`
+            }
+        )
+        out = out.replace(
+            /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,})(?:\.\d+)?(?!\s*(?:USD|MXN))/gi,
+            (match, numStr) => {
+                const n = parseFloat(numStr.replace(/,/g, ''))
+                if (!Number.isFinite(n)) return match
+                const usd = Math.round(n / effectiveRate)
+                return `$${usd.toLocaleString('en-US')} USD`
+            }
+        )
+        return out
+    }
+    return text.replace(
+        /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*USD\b/gi,
+        (match, numStr) => {
+            const n = parseFloat(numStr.replace(/,/g, ''))
+            if (!Number.isFinite(n)) return match
+            const mxn = Math.round(n * effectiveRate)
+            return `$${mxn.toLocaleString('es-MX')} MXN`
+        }
+    )
 }
 
 export function TripProvider({ children }) {
@@ -150,73 +215,12 @@ export function TripProvider({ children }) {
             : FALLBACK_EFFECTIVE_RATE
 
     const formatPrice = useCallback(
-        (amountMxn, opts = {}) => {
-            const decimals = typeof opts?.decimals === 'number' ? opts.decimals : 0
-            const rawMxn = Number(amountMxn)
-            const safeMxn = Number.isFinite(rawMxn) ? rawMxn : 0
-
-            if (currency === 'USD') {
-                const useExactUsd =
-                    typeof opts?.priceUsd === 'number' &&
-                    Number.isFinite(opts.priceUsd) &&
-                    opts.priceUsd > 0
-                const rawUsd = useExactUsd ? opts.priceUsd : safeMxn / effectiveRate
-                const roundedUsd =
-                    decimals === 0 ? Math.round(rawUsd) : Number(rawUsd.toFixed(decimals))
-                const formatted = roundedUsd.toLocaleString('en-US', {
-                    minimumFractionDigits: decimals,
-                    maximumFractionDigits: decimals,
-                })
-                return opts?.showCode ? `$${formatted} USD` : `$${formatted}`
-            }
-
-            const roundedMxn =
-                decimals === 0 ? Math.round(safeMxn) : Number(safeMxn.toFixed(decimals))
-            const formatted = roundedMxn.toLocaleString('es-MX', {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals,
-            })
-            return opts?.showCode ? `$${formatted} MXN` : `$${formatted}`
-        },
+        (amountMxn, opts = {}) => formatPriceValue(amountMxn, currency, effectiveRate, opts),
         [currency, effectiveRate]
     )
 
     const formatPriceText = useCallback(
-        (text) => {
-            if (!text || typeof text !== 'string') {
-                return text || ''
-            }
-            if (currency === 'USD') {
-                let out = text.replace(
-                    /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*MXN\b/gi,
-                    (match, numStr) => {
-                        const n = parseFloat(numStr.replace(/,/g, ''))
-                        if (!Number.isFinite(n)) return match
-                        const usd = Math.round(n / effectiveRate)
-                        return `$${usd.toLocaleString('en-US')} USD`
-                    }
-                )
-                out = out.replace(
-                    /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,})(?:\.\d+)?(?!\s*(?:USD|MXN))/gi,
-                    (match, numStr) => {
-                        const n = parseFloat(numStr.replace(/,/g, ''))
-                        if (!Number.isFinite(n)) return match
-                        const usd = Math.round(n / effectiveRate)
-                        return `$${usd.toLocaleString('en-US')} USD`
-                    }
-                )
-                return out
-            }
-            return text.replace(
-                /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*USD\b/gi,
-                (match, numStr) => {
-                    const n = parseFloat(numStr.replace(/,/g, ''))
-                    if (!Number.isFinite(n)) return match
-                    const mxn = Math.round(n * effectiveRate)
-                    return `$${mxn.toLocaleString('es-MX')} MXN`
-                }
-            )
-        },
+        (text) => formatPriceString(text, currency, effectiveRate),
         [currency, effectiveRate]
     )
 
@@ -234,8 +238,46 @@ export function TripProvider({ children }) {
                 effectiveRate,
                 formatPrice,
                 formatPriceText,
+                hideCurrencySwitcher: false,
             }}
         >
+            {children}
+        </TripContext.Provider>
+    )
+}
+
+/**
+ * Scopes descendant components to a fixed display currency (e.g. pure USD)
+ * without mutating localStorage preferences for the rest of the site.
+ */
+export function TripCurrencyScope({ forcedCurrency = 'USD', hideSwitcher = true, children }) {
+    const parent = useTripSearch()
+    const normalizedCurrency = forcedCurrency === 'MXN' ? 'MXN' : 'USD'
+    const rate = parent.effectiveRate
+
+    const formatPrice = useCallback(
+        (amountMxn, opts = {}) => formatPriceValue(amountMxn, normalizedCurrency, rate, opts),
+        [normalizedCurrency, rate]
+    )
+
+    const formatPriceText = useCallback(
+        (text) => formatPriceString(text, normalizedCurrency, rate),
+        [normalizedCurrency, rate]
+    )
+
+    const scopedValue = useMemo(
+        () => ({
+            ...parent,
+            currency: normalizedCurrency,
+            hideCurrencySwitcher: Boolean(hideSwitcher),
+            formatPrice,
+            formatPriceText,
+        }),
+        [parent, normalizedCurrency, hideSwitcher, formatPrice, formatPriceText]
+    )
+
+    return (
+        <TripContext.Provider value={scopedValue}>
             {children}
         </TripContext.Provider>
     )

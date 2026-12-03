@@ -19,6 +19,7 @@ import Viajes from './pages/Viajes'
 import ViajesJapon from './pages/ViajesJapon'
 import JaponTemporada from './pages/JaponTemporada'
 import JaponExperiencia from './pages/JaponExperiencia'
+import SakuraLibreUsdPage from './pages/SakuraLibreUsdPage'
 import JaponToursLanding from './pages/JaponToursLanding'
 import TemporadaToursLanding from './pages/TemporadaToursLanding'
 import ViajesCorea from './pages/ViajesCorea'
@@ -84,6 +85,9 @@ createRoot(document.getElementById('root')).render(
                         {/* Japón a la Carta (Original 100% Intacto) */}
                         <Route path="viajes/japon" element={<ViajesJapon />} />
                         <Route path="viajes/japon/:temporada" element={<JaponTemporada />} />
+                        <Route path="viajes/japon/sakura/libre-usd" element={<SakuraLibreUsdPage />} />
+                        <Route path="sakura-libre-usd" element={<SakuraLibreUsdPage />} />
+                        <Route path="viajes/sakura-libre-usd" element={<SakuraLibreUsdPage />} />
                         <Route path="viajes/japon/:temporada/:experiencia" element={<JaponExperiencia />} />
 
                         {/* Nuevas Landings de Tours por Temporada y Japón General (Formato Corea) */}

@@ -275,10 +275,10 @@ export const PRECIOS = {
     akari: {
         libre: {
             packages: [
-                { days: '8 días 6 noches', price: '$21,790', priceNum: 21790 },
-                { days: '10 días 8 noches', price: '$28,490', priceNum: 28490 },
-                { days: '12 días 10 noches', price: '$34,790', priceNum: 34790 },
-                { days: '14 días 12 noches', price: '$38,490', priceNum: 38490 },
+                { days: '8 días 6 noches', price: '$21,790', priceNum: 21790, precioUsd: 1465 },
+                { days: '10 días 8 noches', price: '$28,490', priceNum: 28490, precioUsd: 1800 },
+                { days: '12 días 10 noches', price: '$34,790', priceNum: 34790, precioUsd: 2360 },
+                { days: '14 días 12 noches', price: '$38,490', priceNum: 38490, precioUsd: 2690 },
             ],
             note: 'Precios por persona en base a ocupación doble. Todos los impuestos incluidos.',
             startingPrice: '$21,790',
@@ -299,10 +299,10 @@ export const PRECIOS = {
     sakura: {
         libre: {
             packages: [
-                { days: '8 días 6 noches', price: '$24,790', priceNum: 24790 },
-                { days: '10 días 8 noches', price: '$31,490', priceNum: 31490 },
-                { days: '12 días 10 noches', price: '$37,790', priceNum: 37790 },
-                { days: '14 días 12 noches', price: '$41,490', priceNum: 41490 },
+                { days: '8 días 6 noches', price: '$24,790', priceNum: 24790, precioUsd: 1530 },
+                { days: '10 días 8 noches', price: '$31,490', priceNum: 31490, precioUsd: 1880 },
+                { days: '12 días 10 noches', price: '$37,790', priceNum: 37790, precioUsd: 2390 },
+                { days: '14 días 12 noches', price: '$41,490', priceNum: 41490, precioUsd: 2760 },
             ],
             note: 'Precios por persona en base a ocupación doble durante temporada alta de Sakura. Todos los impuestos incluidos.',
             startingPrice: '$24,790',
@@ -326,10 +326,10 @@ export const PRECIOS = {
     kamakura: {
         libre: {
             packages: [
-                { days: '8 días 6 noches', price: '$22,490', priceNum: 22490 },
-                { days: '10 días 8 noches', price: '$29,190', priceNum: 29190 },
-                { days: '12 días 10 noches', price: '$35,490', priceNum: 35490 },
-                { days: '14 días 12 noches', price: '$39,190', priceNum: 39190 },
+                { days: '8 días 6 noches', price: '$22,490', priceNum: 22490, precioUsd: 1365 },
+                { days: '10 días 8 noches', price: '$29,190', priceNum: 29190, precioUsd: 1645 },
+                { days: '12 días 10 noches', price: '$35,490', priceNum: 35490, precioUsd: 2099 },
+                { days: '14 días 12 noches', price: '$39,190', priceNum: 39190, precioUsd: 2390 },
             ],
             note: 'Precios por persona en base a ocupación doble durante temporada Kamakura. Todos los impuestos incluidos.',
             startingPrice: '$22,490',

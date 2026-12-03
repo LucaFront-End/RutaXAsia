@@ -11,7 +11,8 @@ import './CurrencySwitcher.css'
  * - 'ticket': Compact strip inside the Boarding Pass (FloatingTicket) widget
  */
 export default function CurrencySwitcher({ variant = 'inline', className = '' }) {
-    const { currency, setCurrency, effectiveRate, exchangeRate } = useTripSearch()
+    const { currency, setCurrency, effectiveRate, exchangeRate, hideCurrencySwitcher } = useTripSearch()
+    if (hideCurrencySwitcher) return null
     const rateLabel = Number(effectiveRate || 20.55).toFixed(2)
     const sourceLabel = exchangeRate?.source === 'banxico-sie' || exchangeRate?.source === 'banxico-dof'
         ? 'Banxico'

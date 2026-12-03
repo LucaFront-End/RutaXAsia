@@ -31,7 +31,7 @@ export default function StepLibre({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices, currency, formatPrice: formatCurrencyPrice, hideCurrencySwitcher } = useTripSearch()
     const [selectedDuration, setSelectedDuration] = useState(0)
     const [addedExperiences, setAddedExperiences] = useState([])
     const [selectedComps, setSelectedComps] = useState([])
@@ -280,7 +280,25 @@ export default function StepLibre({
                             <div style={{ marginBottom: 32 }}>
                                 <div className="rxa-fx-section-bar">
                                     <div className="step3-section-title">🎋 1. Elige tu Pase de Viaje</div>
-                                    <CurrencySwitcher variant="inline" />
+                                    {hideCurrencySwitcher ? (
+                                        <span style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: '6px',
+                                            padding: '6px 14px',
+                                            borderRadius: '999px',
+                                            background: '#ffffff',
+                                            border: '1px solid rgba(12, 14, 22, 0.1)',
+                                            boxShadow: '0 4px 14px rgba(12, 14, 22, 0.05)',
+                                            fontSize: '0.76rem',
+                                            fontWeight: 700,
+                                            color: '#0f172a',
+                                        }}>
+                                            🇺🇸 Tarifas en USD
+                                        </span>
+                                    ) : (
+                                        <CurrencySwitcher variant="inline" />
+                                    )}
                                 </div>
                                 <div className="libre-duration-grid">
                                     {packages.slice(0, 4).map((pkg, i) => (
@@ -492,6 +510,8 @@ export default function StepLibre({
                 onClose={() => setIsCheckoutOpen(false)}
                 season={season}
                 estilo="Libre"
+                selectedPkg={selectedPkg}
+                extraTotal={extrasTotal}
                 totalPrice={totalPrice}
                 desglose={
                     `Pasajeros: ${adults} Adultos, ${children} Menores. ` +

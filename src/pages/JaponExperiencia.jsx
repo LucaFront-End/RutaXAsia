@@ -6,7 +6,7 @@ import {
     EXPERIENCIAS,
     HIGHLIGHTS_STRIP,
 } from '../data/japonData'
-import { useTripSearch } from '../context/TripContext'
+import { TripCurrencyScope, useTripSearch } from '../context/TripContext'
 import StepLibre from '../components/JaponTripBuilder/StepLibre'
 import StepGuiado from '../components/JaponTripBuilder/StepGuiado'
 import StepAcompanado from '../components/JaponTripBuilder/StepAcompanado'
@@ -25,6 +25,8 @@ export default function JaponExperiencia() {
 
     const rawTemp = (temporada || '').toLowerCase()
     const rawExp = (experiencia || '').toLowerCase()
+    const isUsdOnly = rawExp.endsWith('-usd')
+    const cleanExp = isUsdOnly ? rawExp.slice(0, -4) : rawExp
 
     // Normalize Season Aliases (akari/verano, kamakura/momiji/koyo/otono/invierno, sakura)
     const seasonKey = (rawTemp === 'verano' || rawTemp === 'akari')
@@ -34,11 +36,11 @@ export default function JaponExperiencia() {
             : (rawTemp === 'sakura' || rawTemp === 'primavera' ? 'sakura' : rawTemp)
 
     // Normalize Experience Aliases (esencial/guiado, completo/acompanado, libre, signature)
-    const expKey = (rawExp === 'guiado' || rawExp === 'esencial')
+    const expKey = (cleanExp === 'guiado' || cleanExp === 'esencial')
         ? 'esencial'
-        : (rawExp === 'acompanado' || rawExp === 'completo')
+        : (cleanExp === 'acompanado' || cleanExp === 'completo')
             ? 'completo'
-            : (rawExp === 'libre' || rawExp === 'signature' ? rawExp : rawExp)
+            : (cleanExp === 'libre' || cleanExp === 'signature' ? cleanExp : cleanExp)
 
     const isDualHero = seasonKey === 'kamakura'
 
@@ -83,11 +85,12 @@ export default function JaponExperiencia() {
 
     if (!baseSeason || !exp) return <Navigate to="/viajes/japon" replace />
 
-    return (
+    const content = (
         <>
             <Helmet>
-                <title>{`${activeSeason.name} ${exp.name} — Japón a la Carta | RutaXAsia`}</title>
+                <title>{`${activeSeason.name} ${exp.name}${isUsdOnly ? ' (USD)' : ''} — Japón a la Carta | RutaXAsia`}</title>
                 <meta name="description" content={`${activeSeason.name} ${exp.name}: ${exp.tagline} Descubre esta experiencia única y diseña tu viaje a Japón a tu medida con RutaXAsia.`} />
+                {isUsdOnly && <meta name="robots" content="noindex, nofollow" />}
             </Helmet>
 
             {/* ===== STICKY SELECTION PATH ===== */}
@@ -102,7 +105,7 @@ export default function JaponExperiencia() {
                     </Link>
                     <span className="jac-path-divider">/</span>
                     <span className="jac-path-step jac-path-step--active">
-                        {exp.icon} {exp.name}
+                        {exp.icon} {exp.name}{isUsdOnly ? ' · USD' : ''}
                     </span>
                 </div>
             </div>
@@ -165,4 +168,14 @@ export default function JaponExperiencia() {
             </section>
         </>
     )
+
+    if (isUsdOnly) {
+        return (
+            <TripCurrencyScope forcedCurrency="USD" hideSwitcher={true}>
+                {content}
+            </TripCurrencyScope>
+        )
+    }
+
+    return content
 }
