@@ -123,7 +123,7 @@ export default function TourIndividualDetail() {
     const unitPrice = modality === 'anfitrion' ? priceAnfitrion : priceLocatario
     const totalPrice = unitPrice * travelers
 
-    const { currency, formatPrice: formatCurrencyPrice } = useTripSearch()
+    const { currency, formatPrice: formatCurrencyPrice, formatPriceText } = useTripSearch()
     const formatPrice = (n) => formatCurrencyPrice(n)
 
     const formatDateLabel = (dStr) => {
@@ -150,7 +150,7 @@ export default function TourIndividualDetail() {
 📅 Fecha deseada: ${formatDateLabel(selectedDate)}
 ⏱️ Duración: ${displayDuration}
 👥 Pasajeros: ${travelers} persona${travelers > 1 ? 's' : ''}
-💰 Total Estimado: ${formatPrice(totalPrice)} MXN (${formatPrice(unitPrice)} MXN c/u)
+💰 Total Estimado: ${formatPrice(totalPrice)} ${currency} (${formatPrice(unitPrice)} ${currency} c/u)
 
 ¿Me podrían confirmar disponibilidad y los pasos para asegurar los lugares?`
 
@@ -544,7 +544,7 @@ export default function TourIndividualDetail() {
                                         <h4>{relTour.title}</h4>
                                         <div className="tour-related-footer">
                                             <span className="tour-related-price">
-                                                Desde <strong>{relTour.priceAnfitrionNum ? formatCurrencyPrice(relTour.priceAnfitrionNum, { showCode: true }) : (relTour.priceAnfitrion || relTour.priceText || formatCurrencyPrice(800, { showCode: true }))}</strong>
+                                                Desde <strong>{relTour.priceAnfitrionNum ? formatCurrencyPrice(relTour.priceAnfitrionNum, { showCode: true }) : (formatPriceText(relTour.priceAnfitrion || relTour.priceText) || formatCurrencyPrice(800, { showCode: true }))}</strong>
                                             </span>
                                             <span className="tour-related-btn">Ver Tour →</span>
                                         </div>
@@ -569,8 +569,8 @@ export default function TourIndividualDetail() {
                     `Modalidad: ${modalityLabel}. ` +
                     `Fecha de tour: ${formatDateLabel(selectedDate)}. ` +
                     `Duración: ${displayDuration}. ` +
-                    `Viajeros: ${travelers} persona${travelers > 1 ? 's' : ''} (${formatPrice(unitPrice)} MXN c/u). ` +
-                    `Total: ${formatPrice(totalPrice)} MXN.`
+                    `Viajeros: ${travelers} persona${travelers > 1 ? 's' : ''} (${formatPrice(unitPrice)} ${currency} c/u). ` +
+                    `Total: ${formatPrice(totalPrice)} ${currency}.`
                 }
             />
 

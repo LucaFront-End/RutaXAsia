@@ -103,7 +103,7 @@ export default function TourDetail() {
             titleWithDate: tour.title,
         }
 
-    const waMsg = `SW-Hola! Quiero info sobre el tour "${effectiveTour.titleWithDate}" (${effectiveTour.date})` + (effectiveTour.anticipoText ? ` [${effectiveTour.anticipoText}]` : '')
+    const waMsg = `SW-Hola! Quiero info sobre el tour "${effectiveTour.titleWithDate}" (${effectiveTour.date})` + (effectiveTour.anticipoText ? ` [${formatPriceText(effectiveTour.anticipoText)}]` : '')
     const waLink = `${WHATSAPP_BASE}${encodeURIComponent(waMsg)}`
     const priceDisplay = effectiveTour.priceMXN ? `${effectiveTour.price} / ${effectiveTour.priceMXN}` : effectiveTour.price
     const isSoldOut = effectiveTour.soldOut || effectiveTour.spotsLeft === 0
@@ -181,8 +181,8 @@ export default function TourDetail() {
                                         <span className="td-dep-label">{dep.label}</span>
                                         <span className="td-dep-date">📅 {dep.date}</span>
                                         <div className="td-dep-meta">
-                                            <strong className="td-dep-price">{dep.price}</strong>
-                                            <span className="td-dep-anticipo">Anticipo {dep.anticipoDisplay}</span>
+                                            <strong className="td-dep-price">{formatPriceText(dep.price)}</strong>
+                                            <span className="td-dep-anticipo">Anticipo {formatPriceText(dep.anticipoDisplay)}</span>
                                         </div>
                                     </button>
                                 )
@@ -214,7 +214,7 @@ export default function TourDetail() {
                         {(effectiveTour.priceMXN || effectiveTour.price) && (
                             <span className="td-price-alt">{formatPriceText(effectiveTour.priceMXN || effectiveTour.price)}</span>
                         )}
-                        <CurrencySwitcher variant="inline" />
+                        <CurrencySwitcher variant="hero-dark" />
                         {!effectiveTour.groupLimit && effectiveTour.spotsLeft > 0 && effectiveTour.spotsLeft <= 6 && (
                             <span className="td-spots"><span className="td-spots-dot" />Solo {effectiveTour.spotsLeft} lugares</span>
                         )}
@@ -320,13 +320,13 @@ export default function TourDetail() {
                         <div className="td-split-yes">
                             <h3 className="td-split-title">Incluye</h3>
                             <ul className="td-split-list">
-                                {tour.includes?.map((item, i) => <li key={i}><span className="td-split-check">✓</span>{item}</li>)}
+                                {tour.includes?.map((item, i) => <li key={i}><span className="td-split-check">✓</span>{formatPriceText(item)}</li>)}
                             </ul>
                         </div>
                         <div className="td-split-no">
                             <h3 className="td-split-title">No incluye</h3>
                             <ul className="td-split-list">
-                                {tour.notIncludes?.map((item, i) => <li key={i}><span className="td-split-x">✕</span>{item}</li>)}
+                                {tour.notIncludes?.map((item, i) => <li key={i}><span className="td-split-x">✕</span>{formatPriceText(item)}</li>)}
                             </ul>
                         </div>
                     </div>
@@ -342,7 +342,7 @@ export default function TourDetail() {
                                     <span>{faq.q}</span>
                                     <span className="td-faq-icon">{openFaq === i ? '−' : '+'}</span>
                                 </button>
-                                {openFaq === i && <div className="td-faq-a"><p>{faq.a}</p></div>}
+                                {openFaq === i && <div className="td-faq-a"><p>{formatPriceText(faq.a)}</p></div>}
                             </div>
                         ))}
                     </div>
@@ -376,9 +376,12 @@ export default function TourDetail() {
                     </div>
                     {(effectiveTour.priceMXN || hasDepartures) && (
                         <p className="td-bottom-price-alt">
-                            {effectiveTour.priceMXN || `${effectiveTour.date} · ${effectiveTour.price}`}
+                            {formatPriceText(effectiveTour.priceMXN || `${effectiveTour.date} · ${effectiveTour.price}`)}
                         </p>
                     )}
+                    <div style={{ display: 'flex', justifyContent: 'center', marginTop: '16px' }}>
+                        <CurrencySwitcher variant="hero-dark" />
+                    </div>
                 </div>
             </section>
 
@@ -387,7 +390,7 @@ export default function TourDetail() {
                 <div className="td-float-inner container">
                     <div className="td-float-left">
                         <strong>{effectiveTour.title}</strong>
-                        <span>{effectiveTour.date} · {effectiveTour.duration} {effectiveTour.anticipoText ? `(${effectiveTour.anticipoText})` : ''}</span>
+                        <span>{effectiveTour.date} · {effectiveTour.duration} {effectiveTour.anticipoText ? `(${formatPriceText(effectiveTour.anticipoText)})` : ''}</span>
                     </div>
                     <div className="td-float-right" style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                         <button
@@ -438,7 +441,7 @@ export default function TourDetail() {
                                             onClick={() => setSelectedDepartureIdx(idx)}
                                         >
                                             <span>{dep.shortDate}</span>
-                                            <strong>{dep.price}</strong>
+                                            <strong>{formatPriceText(dep.price)}</strong>
                                         </button>
                                     ))}
                                 </div>

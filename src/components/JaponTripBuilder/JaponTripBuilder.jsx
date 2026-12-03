@@ -10,6 +10,7 @@ import StepLibre from './StepLibre'
 import StepGuiado from './StepGuiado'
 import StepAcompanado from './StepAcompanado'
 import StepSignature from './StepSignature'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import './JaponTripBuilder.css'
 
 
@@ -165,6 +166,9 @@ export default function JaponTripBuilder() {
                             <p className="section-subtitle">
                                 Cada estación transforma Japón en una experiencia completamente diferente. Selecciona la tuya.
                             </p>
+                            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                                <CurrencySwitcher variant="inline" />
+                            </div>
                         </div>
 
                         <div className="jtb-seasons-grid">
@@ -221,6 +225,9 @@ export default function JaponTripBuilder() {
                                 <p className="section-subtitle">
                                     Desde viajes a tu ritmo hasta la experiencia premium. Tú decides.
                                 </p>
+                                <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
                             </div>
 
                             <div className="jtb-styles-grid">

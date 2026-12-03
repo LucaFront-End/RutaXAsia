@@ -497,7 +497,7 @@ export default function StepLibre({
                     `Pasajeros: ${adults} Adultos, ${children} Menores. ` +
                     `Fechas: ${selectorData.dateMode === 'month' ? selectorData.selectedMonth : `${selectorData.startDate} a ${selectorData.endDate}`}. ` +
                     `Pase: ${selectedPkg ? selectedPkg.days : ''}. ` +
-                    `Experiencias: ${addedItems.map(e => e.name).join(', ')}. ` +
+                    `Incluidas: ${addedItems.map(e => e.name).join(', ') || 'Ninguna'} (+${formatCurrencyPrice(extrasTotal, { showCode: true })}). ` +
                     `Extras: ${selectedComps.join(', ')}.`
                 }
             />

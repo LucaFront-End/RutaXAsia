@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { submitPopupToCMS } from '../../lib/wixClient'
+import { useTripSearch } from '../../context/TripContext'
 import './DiscountPopup.css'
 
 const ESTADOS_MEXICO = [
@@ -13,6 +14,7 @@ const ESTADOS_MEXICO = [
 ]
 
 function DiscountPopup() {
+    const { formatPrice } = useTripSearch()
     const [visible, setVisible] = useState(false)
     const [closing, setClosing] = useState(false)
     const [submitting, setSubmitting] = useState(false)
@@ -115,7 +117,7 @@ function DiscountPopup() {
                         ¿Quieres vivir el Sakura 2027? 🌸
                     </p>
                     <p className="popup-text">
-                        Obtén un bono de <strong>$14,000 MXN</strong> en nuestro viaje Sakura Completo.
+                        Obtén un bono de <strong>{formatPrice(14000, { showCode: true })}</strong> en nuestro viaje Sakura Completo.
                     </p>
 
                     {submitted ? (

@@ -35,7 +35,7 @@ function WhatsAppIcon() {
 export default function TourDetailSakuraV2() {
     const tour = TOURS['sakura-2027']
     const season = TEMPORADAS.sakura
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, currency, effectiveRate, formatPrice: formatCurrencyPrice, formatPriceText } = useTripSearch()
 
     // Page interaction states
     const [lightbox, setLightbox] = useState(null)
@@ -270,11 +270,12 @@ export default function TourDetailSakuraV2() {
                             📄 Descargar Itinerario PDF
                         </button>
                         <span className="td-price-alt">{formatCurrencyPrice(basePrice, { priceUsd: activePass?.precioUsd, showCode: true })}</span>
+                        <CurrencySwitcher variant="hero-dark" />
                     </div>
                     {tour.priceSubtext && (
                         <div className="td-hero-pricing-details">
-                            <span className="td-pricing-tag">{tour.priceSubtext}</span>
-                            <span className="td-pricing-tag">Anticipo $5,000 MXN + Plan de Cuotas</span>
+                            <span className="td-pricing-tag">{formatPriceText(tour.priceSubtext)}</span>
+                            <span className="td-pricing-tag">{formatPriceText('Anticipo $5,000 MXN + Plan de Cuotas')}</span>
                         </div>
                     )}
                 </div>
@@ -476,7 +477,7 @@ export default function TourDetailSakuraV2() {
                             {activePass.name} ({activePass.days}) · {cmsDatesText.replace(' (Salida Grupal)', '')}
                         </h3>
                         <p style={{ fontSize: '0.92rem', color: '#666', margin: '0 0 20px' }}>
-                            Aparta hoy mismo con $5,000 MXN de anticipo por pasajero y asegura tu lugar en grupo con guía hispanohablante.
+                            Aparta hoy mismo con {formatCurrencyPrice(5000, { showCode: true })} de anticipo por pasajero y asegura tu lugar en grupo con guía hispanohablante.
                         </p>
                         <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
                             <button
@@ -485,7 +486,7 @@ export default function TourDetailSakuraV2() {
                                 style={{ padding: '14px 28px', fontSize: '1rem', borderRadius: '100px', fontWeight: '800', cursor: 'pointer' }}
                                 onClick={() => setIsTicketModalOpen(true)}
                             >
-                                🎟️ Ver Desglose y Reservar ({formatCurrencyPrice(totalPrice, { showCode: true })})
+                                🎟️ Ver Desglose y Reservar ({formatCurrencyPrice(totalPrice, { priceUsd: activePass?.precioUsd ? activePass.precioUsd + (extraTotal / effectiveRate) : undefined, showCode: true })})
                             </button>
                             <button
                                 type="button"
@@ -511,7 +512,7 @@ export default function TourDetailSakuraV2() {
                                     <span>{faq.q}</span>
                                     <span className="td-faq-icon">{openFaq === i ? '−' : '+'}</span>
                                 </button>
-                                {openFaq === i && <div className="td-faq-a"><p>{faq.a}</p></div>}
+                                {openFaq === i && <div className="td-faq-a"><p>{formatPriceText(faq.a)}</p></div>}
                             </div>
                         ))}
                     </div>
@@ -524,7 +525,7 @@ export default function TourDetailSakuraV2() {
                 <div className="td-bottom-overlay" />
                 <div className="td-bottom-inner container">
                     <h2 className="td-bottom-h2">¿Listo para vivir Sakura 2027?</h2>
-                    <p className="td-bottom-p">Aparta tu lugar con anticipo de $5,000 MXN y asegura tu lugar en la temporada más hermosa de Japón.</p>
+                    <p className="td-bottom-p">Aparta tu lugar con anticipo de {formatCurrencyPrice(5000, { showCode: true })} y asegura tu lugar en la temporada más hermosa de Japón.</p>
                     <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '20px' }}>
                         <button
                             type="button"
@@ -542,6 +543,9 @@ export default function TourDetailSakuraV2() {
                         >
                             📄 Descargar Itinerario en PDF
                         </button>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'center', marginTop: '16px' }}>
+                        <CurrencySwitcher variant="hero-dark" />
                     </div>
                 </div>
             </section>
@@ -562,7 +566,7 @@ export default function TourDetailSakuraV2() {
                         >
                             📄 Itinerario PDF
                         </button>
-                        <span className="td-float-price">{formatCurrencyPrice(basePrice + extraTotal, { showCode: true })}</span>
+                        <span className="td-float-price">{formatCurrencyPrice(basePrice + extraTotal, { priceUsd: activePass?.precioUsd ? activePass.precioUsd + (extraTotal / effectiveRate) : undefined, showCode: true })}</span>
                         <button
                             type="button"
                             className="td-float-btn"
@@ -713,7 +717,7 @@ export default function TourDetailSakuraV2() {
                 estilo="Completo"
                 selectorData={selectorData}
                 tourDate={cmsDatesText.replace(' (Salida Grupal)', '')}
-                selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice }}
+                selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice, precioUsd: activePass?.precioUsd || null }}
                 includedExps={includedExpsList}
                 addedItems={extraItems}
                 selectedComps={selectedComps}
@@ -727,7 +731,7 @@ export default function TourDetailSakuraV2() {
                 onClose={() => setIsPdfModalOpen(false)}
                 tourTitle={tour.title}
                 tourDates={tour.date}
-                tourPrice={formatPrice(basePrice) + ' MXN'}
+                tourPrice={formatCurrencyPrice(basePrice, { priceUsd: activePass?.precioUsd, showCode: true })}
                 pdfUrl={tour.pdfUrl}
             />
         </div>

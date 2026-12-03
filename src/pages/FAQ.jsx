@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { LuClipboardList, LuCreditCard, LuPlane, LuMap, LuTicket, LuLanguages, LuBanknote, LuShieldCheck, LuWifi, LuUsers, LuMessageCircle, LuMail } from 'react-icons/lu'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
+import { useTripSearch } from '../context/TripContext'
 import './faq.css'
 
 const FAQ_CATEGORIES = [
@@ -65,6 +67,7 @@ const QUICK_FACTS = [
 ]
 
 export default function FAQ() {
+    const { formatPriceText } = useTripSearch()
     const [openItems, setOpenItems] = useState({})
     const [activeCategory, setActiveCategory] = useState(0)
 
@@ -149,12 +152,17 @@ export default function FAQ() {
 
                     {/* FAQ items */}
                     <div className="fq-questions reveal-right" style={{"--delay":"0.1s"}}>
-                        <div className="fq-questions-header">
+                        <div className="fq-questions-header" style={{ flexWrap: 'wrap', gap: '12px' }}>
                             <span className="fq-questions-cat-icon" style={{background: currentCat.color, color: '#fff'}}>{currentCat.icon}</span>
                             <div>
                                 <h2 className="fq-questions-title">{currentCat.category}</h2>
                                 <p className="fq-questions-count">{currentCat.items.length} preguntas</p>
                             </div>
+                            {currentCat.category === 'Pagos y precios' && (
+                                <div style={{ marginLeft: 'auto' }}>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
+                            )}
                         </div>
 
                         <div className="fq-list">
@@ -172,7 +180,7 @@ export default function FAQ() {
                                         </button>
                                         <div className={`fq-answer ${isOpen ? 'fq-answer--open' : ''}`}>
                                             <div className="fq-answer-inner">
-                                                <p>{item.a}</p>
+                                                <p>{formatPriceText(item.a)}</p>
                                             </div>
                                         </div>
                                     </div>

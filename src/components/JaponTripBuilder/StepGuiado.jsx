@@ -446,7 +446,7 @@ export default function StepGuiado({
                     `Pasajeros: ${adults} Adultos, ${children} Menores. ` +
                     `Fechas: ${selectorData.dateMode === 'month' ? selectorData.selectedMonth : `${selectorData.startDate} a ${selectorData.endDate}`}. ` +
                     `Incluidas (${freeExpLimit} gratis): ${includedExpsList.join(', ') || 'Ninguna'}. ` +
-                    (extraItems.length ? `Adicionales: ${extraItems.map(e => e.name).join(', ')} (+${formatPrice(extraTotal)} MXN). ` : '') +
+                    (extraItems.length ? `Adicionales: ${extraItems.map(e => e.name).join(', ')} (+${formatCurrencyPrice(extraTotal, { showCode: true })}). ` : '') +
                     `Extras: ${selectedComps.join(', ') || 'Ninguno'}.`
                 }
             />

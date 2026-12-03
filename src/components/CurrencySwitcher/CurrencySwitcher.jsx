@@ -3,12 +3,12 @@ import './CurrencySwitcher.css'
 
 /**
  * CurrencySwitcher — Interactive MXN <-> USD currency toggle displaying
- * the live Banxico + 0.80 MXN exchange rate.
+ * the live Banxico + 0.80 MXN exchange rate across travel pages.
  *
  * Variants:
- * - 'navbar': Dark translucent capsule tailored for the top navbar
- * - 'mobile-drawer': Full-width card inside the mobile slide-out drawer
- * - 'inline': Editorial light capsule positioned right above pricing sections
+ * - 'inline': Editorial light capsule positioned right above pricing & travel sections
+ * - 'hero-dark': Frosted dark-glass capsule for dark cinematic hero & Signature sections
+ * - 'ticket': Compact strip inside the Boarding Pass (FloatingTicket) widget
  */
 export default function CurrencySwitcher({ variant = 'inline', className = '' }) {
     const { currency, setCurrency, effectiveRate, exchangeRate } = useTripSearch()
@@ -18,18 +18,18 @@ export default function CurrencySwitcher({ variant = 'inline', className = '' })
         : 'TC'
     const tooltipText = `Tipo de cambio ${sourceLabel} activo: 1 USD = $${rateLabel} MXN`
 
-    if (variant === 'mobile-drawer') {
+    if (variant === 'hero-dark') {
         return (
             <div
-                className={`rxa-fx-drawer-card ${className}`.trim()}
+                className={`rxa-fx-hero-dark ${className}`.trim()}
                 role="group"
-                aria-label="Cambiar moneda"
+                aria-label="Cambiar moneda y ver tipo de cambio"
+                title={tooltipText}
             >
-                <div className="rxa-fx-drawer-info">
-                    <span className="rxa-fx-drawer-eyebrow">MONEDA DE VISUALIZACIÓN</span>
-                    <span className="rxa-fx-drawer-rate">
-                        <span className="rxa-fx-live-dot" aria-hidden="true" />
-                        <span>TC {sourceLabel}: 1 USD = <strong>${rateLabel} MXN</strong></span>
+                <div className="rxa-fx-hero-rate">
+                    <span className="rxa-fx-live-dot" aria-hidden="true" />
+                    <span className="rxa-fx-hero-label">
+                        TC {sourceLabel}: <strong>1 USD = ${rateLabel} MXN</strong>
                     </span>
                 </div>
                 <div className="rxa-fx-pill rxa-fx-pill--dark">
@@ -49,20 +49,21 @@ export default function CurrencySwitcher({ variant = 'inline', className = '' })
         )
     }
 
-    if (variant === 'navbar') {
+    if (variant === 'ticket') {
         return (
             <div
-                className={`rxa-fx-navbar ${className}`.trim()}
+                className={`rxa-fx-ticket ${className}`.trim()}
                 role="group"
-                aria-label="Cambiar moneda y ver tipo de cambio"
+                aria-label="Cambiar moneda del pase"
                 title={tooltipText}
             >
-                <div className="rxa-fx-navbar-rate">
+                <div className="rxa-fx-ticket-rate">
                     <span className="rxa-fx-live-dot" aria-hidden="true" />
-                    <span className="rxa-fx-rate-prefix">TC</span>
-                    <strong className="rxa-fx-rate-num">${rateLabel}</strong>
+                    <span>
+                        TC {sourceLabel}: <strong>${rateLabel}</strong>
+                    </span>
                 </div>
-                <div className="rxa-fx-pill rxa-fx-pill--dark">
+                <div className="rxa-fx-pill rxa-fx-pill--light">
                     {['MXN', 'USD'].map((curr) => (
                         <button
                             key={curr}
@@ -71,7 +72,7 @@ export default function CurrencySwitcher({ variant = 'inline', className = '' })
                             aria-pressed={currency === curr}
                             className={`rxa-fx-btn${currency === curr ? ' is-active' : ''}`}
                         >
-                            {curr}
+                            {curr === 'MXN' ? '🇲🇽 MXN' : '🇺🇸 USD'}
                         </button>
                     ))}
                 </div>

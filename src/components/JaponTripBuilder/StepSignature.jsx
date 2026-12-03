@@ -13,6 +13,7 @@ import TripSelectorBar from './TripSelectorBar'
 import KamakuraSplitHero from '../KamakuraSplitHero'
 
 import { useTripSearch } from '../../context/TripContext'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 
 /**
  * StepSignature — Step 3 for "Signature" premium experience.
@@ -84,6 +85,9 @@ export default function StepSignature({
             {/* Diseñado para ti */}
             <section className="sig-section" id="configurador">
                 <div className="container">
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
+                        <CurrencySwitcher variant="hero-dark" />
+                    </div>
                     <TripSelectorBar selectorData={selectorData} onChange={setSelectorData} season={season} temporadaKey={temporadaKey} onSeasonChange={onSeasonChange} experiencia="signature" />
                     <div className="sig-intro-grid">
                         <h3 className="sig-intro-lead">

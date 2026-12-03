@@ -16,6 +16,7 @@ import { fetchTourIndividuales } from '../lib/wixClient'
 import { useTripSearch } from '../context/TripContext'
 import FallingElements from '../components/FallingElements'
 import KamakuraSplitHero from '../components/KamakuraSplitHero'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import './pages.css'
 
 /**
@@ -167,6 +168,9 @@ export default function JaponTemporada() {
                         <p className="section-subtitle">
                             Desde viajes a tu propio ritmo hasta la experiencia más exclusiva. Elige tu nivel de acompañamiento.
                         </p>
+                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                            <CurrencySwitcher variant="inline" />
+                        </div>
                     </div>
 
                     <div className="jac-exp-grid">

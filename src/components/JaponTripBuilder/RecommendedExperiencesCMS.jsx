@@ -141,7 +141,7 @@ export default function RecommendedExperiencesCMS({
     planStyle = 'Esencial',
     onPreselectTours = null
 }) {
-    const { currency, formatPrice: formatCurrencyPrice } = useTripSearch()
+    const { currency, formatPrice: formatCurrencyPrice, formatPriceText } = useTripSearch()
     const [tours, setTours] = useState([])
     const [loading, setLoading] = useState(true)
     const [openCategories, setOpenCategories] = useState(['rutas'])
@@ -287,7 +287,7 @@ export default function RecommendedExperiencesCMS({
                             {isFreeForPlan ? (
                                 <span style={{ color: '#059669', fontWeight: 800 }}>$0 {currency} (Gratis)</span>
                             ) : (
-                                <span>+{tour.priceNum ? formatCurrencyPrice(tour.priceNum, { showCode: true }) : (tour.priceText || 'Consultar')}</span>
+                                <span>+{tour.priceNum ? formatCurrencyPrice(tour.priceNum, { showCode: true }) : (formatPriceText(tour.priceText) || 'Consultar')}</span>
                             )}
                         </div>
                         {onToggleExperience && (
@@ -543,7 +543,7 @@ export default function RecommendedExperiencesCMS({
                                     {checkIsFreeForThisPlan(detailDrawerTour) ? 'Incluido en tu plan:' : 'Precio Extra:'}
                                 </span>
                                 <strong style={{ fontSize: '1.25rem', color: checkIsFreeForThisPlan(detailDrawerTour) ? '#059669' : 'var(--color-primary, #e11d48)', fontWeight: 900 }}>
-                                    {checkIsFreeForThisPlan(detailDrawerTour) ? `$0 ${currency} (Gratis)` : (detailDrawerTour.priceNum ? formatCurrencyPrice(detailDrawerTour.priceNum, { showCode: true }) : (detailDrawerTour.priceText || 'Consultar'))}
+                                    {checkIsFreeForThisPlan(detailDrawerTour) ? `$0 ${currency} (Gratis)` : (detailDrawerTour.priceNum ? formatCurrencyPrice(detailDrawerTour.priceNum, { showCode: true }) : (formatPriceText(detailDrawerTour.priceText) || 'Consultar'))}
                                 </strong>
                             </div>
                             {onToggleExperience && (

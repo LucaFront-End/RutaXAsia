@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTripSearch } from '../../context/TripContext'
-import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import './Header.css'
 
 const WHATSAPP_URL = 'https://wa.me/525657929121?text=SW-Hola%20quiero%20cotizar%20un%20viaje'
@@ -266,15 +265,9 @@ function Header() {
                     </li>
 
                     <li><Link to="/contacto" onClick={closeMenu}>Contacto</Link></li>
-
-                    <li className="navbar-mobile-currency-item">
-                        <CurrencySwitcher variant="mobile-drawer" />
-                    </li>
                 </ul>
 
                 <div className="navbar-actions">
-                    <CurrencySwitcher variant="navbar" />
-
                     <Link
                         to="/mi-cuenta"
                         className="navbar-account-btn"

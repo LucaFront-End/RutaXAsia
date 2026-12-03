@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import './pages.css'
 
 /**
@@ -65,6 +66,9 @@ export default function Viajes() {
             {/* Destination Cards */}
             <section className="viajes-grid-section">
                 <div className="container">
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '28px' }}>
+                        <CurrencySwitcher variant="inline" />
+                    </div>
                     <div className="viajes-grid">
                         {DESTINATIONS.map((dest, i) => (
                             <div className={`viajes-card${!dest.available ? ' viajes-card--disabled' : ''}`} key={i}>

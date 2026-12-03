@@ -560,7 +560,7 @@ export default function StepAcompanado({
                     `Pase: ${activePass.name} (${activePass.days}). ` +
                     `Pasajeros: ${adults} Adultos, ${children} Menores. ` +
                     `Fechas: ${cmsDatesText || (season?.key === 'momiji' ? '15 Oct — 28 Oct 2026' : '22 Marzo — 2 Abril 2027')}. ` +
-                    (extraItems.length ? `Experiencias extras en días libres: ${extraItems.map(e => e.name).join(', ')} (+${formatPrice(extraTotal)} MXN). ` : '') +
+                    (extraItems.length ? `Experiencias extras en días libres: ${extraItems.map(e => e.name).join(', ')} (+${formatCurrencyPrice(extraTotal, { showCode: true })}). ` : '') +
                     `Extras: ${selectedComps.join(', ') || 'Ninguno'}.`
                 }
             />

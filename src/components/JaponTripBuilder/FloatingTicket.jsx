@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { WHATSAPP_BASE } from '../../data/japonData'
 import { useTripSearch } from '../../context/TripContext'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import './StepStyles.css'
 
 export default function FloatingTicket({
@@ -141,6 +142,10 @@ export default function FloatingTicket({
                             <span>💳</span> <span>{displayAnticipoText}</span>
                         </div>
                     )}
+                </div>
+
+                <div style={{ marginTop: '10px' }}>
+                    <CurrencySwitcher variant="ticket" />
                 </div>
             </div>
 

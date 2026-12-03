@@ -96,6 +96,17 @@ export function TripProvider({ children }) {
     }, [])
 
     useEffect(() => {
+        if (typeof window === 'undefined') return undefined
+        const handleStorage = (e) => {
+            if (e.key === CURRENCY_STORAGE_KEY && (e.newValue === 'USD' || e.newValue === 'MXN')) {
+                setCurrencyState(e.newValue)
+            }
+        }
+        window.addEventListener('storage', handleStorage)
+        return () => window.removeEventListener('storage', handleStorage)
+    }, [])
+
+    useEffect(() => {
         try {
             sessionStorage.setItem('rutaxasia_trip_search', JSON.stringify(tripSearch))
         } catch (e) {
@@ -172,28 +183,39 @@ export function TripProvider({ children }) {
 
     const formatPriceText = useCallback(
         (text) => {
-            if (!text || typeof text !== 'string' || currency !== 'USD') {
+            if (!text || typeof text !== 'string') {
                 return text || ''
             }
-            let out = text.replace(
-                /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*MXN\b/gi,
+            if (currency === 'USD') {
+                let out = text.replace(
+                    /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*MXN\b/gi,
+                    (match, numStr) => {
+                        const n = parseFloat(numStr.replace(/,/g, ''))
+                        if (!Number.isFinite(n)) return match
+                        const usd = Math.round(n / effectiveRate)
+                        return `$${usd.toLocaleString('en-US')} USD`
+                    }
+                )
+                out = out.replace(
+                    /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,})(?:\.\d+)?(?!\s*(?:USD|MXN))/gi,
+                    (match, numStr) => {
+                        const n = parseFloat(numStr.replace(/,/g, ''))
+                        if (!Number.isFinite(n)) return match
+                        const usd = Math.round(n / effectiveRate)
+                        return `$${usd.toLocaleString('en-US')} USD`
+                    }
+                )
+                return out
+            }
+            return text.replace(
+                /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*USD\b/gi,
                 (match, numStr) => {
                     const n = parseFloat(numStr.replace(/,/g, ''))
                     if (!Number.isFinite(n)) return match
-                    const usd = Math.round(n / effectiveRate)
-                    return `$${usd.toLocaleString('en-US')} USD`
+                    const mxn = Math.round(n * effectiveRate)
+                    return `$${mxn.toLocaleString('es-MX')} MXN`
                 }
             )
-            out = out.replace(
-                /\$([0-9]{1,3}(?:,[0-9]{3})+)(?:\.\d+)?(?!\s*(?:USD|MXN))/gi,
-                (match, numStr) => {
-                    const n = parseFloat(numStr.replace(/,/g, ''))
-                    if (!Number.isFinite(n)) return match
-                    const usd = Math.round(n / effectiveRate)
-                    return `$${usd.toLocaleString('en-US')} USD`
-                }
-            )
-            return out
         },
         [currency, effectiveRate]
     )

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
+import { useTripSearch } from '../context/TripContext'
 
 const WHATSAPP_BASE = 'https://wa.me/525657929121?text='
 
@@ -246,6 +248,7 @@ const TRIPS = [
  * 8. 7. CTA Final (Boarding Pass Ticket with dynamic city)
  */
 function LandingHome({ landingData }) {
+    const { formatPriceText } = useTripSearch()
     const whatsappUrl = landingData?.whatsapp
         ? (landingData.whatsapp.includes('?') ? landingData.whatsapp + '&text=' : landingData.whatsapp + '?text=')
         : WHATSAPP_BASE
@@ -739,6 +742,9 @@ function LandingHome({ landingData }) {
                         <span className="section-tag">Próximas Salidas</span>
                         <h2 className="section-title">Viajes que están por <span className="text-accent">despegar</span></h2>
                         <p className="section-subtitle">Grupos reducidos, experiencias completas. Aparta tu lugar.</p>
+                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                            <CurrencySwitcher variant="inline" />
+                        </div>
                     </div>
                     <div className="bp-grid">
                         {TRIPS.map((trip, i) => (
@@ -774,7 +780,7 @@ function LandingHome({ landingData }) {
                                         </div>
                                         <div className="bp-detail">
                                             <span className="bp-detail-label">PRECIO</span>
-                                            <span className="bp-detail-value">{trip.price}</span>
+                                            <span className="bp-detail-value">{formatPriceText(trip.price)}</span>
                                         </div>
                                     </div>
 
