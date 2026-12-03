@@ -37,7 +37,7 @@ function Footer() {
                             <li><Link to="/viajes/japon">Viajes a Japón</Link></li>
                             <li><Link to="/viajes/corea">Viajes a Corea</Link></li>
                             <li><Link to="/viajes/china">Viajes a China</Link></li>
-                            <li><Link to="/tours/ano-nuevo-japon-2027">Año Nuevo en Japón 2027</Link></li>
+                            {/* Oculto temporalmente para reutilizar el próximo año: <li><Link to="/tours/ano-nuevo-japon-2027">Año Nuevo en Japón 2027</Link></li> */}
                             <li><Link to="/tours/sakura-2027">Sakura 2027</Link></li>
                             <li><Link to="/tours/japon-corea-primavera-2027">Japón & Corea Primavera 2027</Link></li>
                             <li><Link to="/tours/corea-primavera-2027">Corea en Primavera 2027</Link></li>

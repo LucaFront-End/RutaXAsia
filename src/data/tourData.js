@@ -993,8 +993,9 @@ const TOURS = {
         seoDescription: 'Viaje grupal a Tokio 26 de noviembre al 5 de diciembre 2026. 10 días / 8 noches en APA Hotel Ryogoku Tower, barrios icónicos, Fuji, Kamakura y gastronomía. $38,490 MXN. RutaXAsia México.',
     },
 
-    /* ============ 11. AÑO NUEVO EN JAPÓN · SHOGATSU 2027 (27 Dic 2026 – 7 Ene 2027) ============ */
+    /* ============ 11. AÑO NUEVO EN JAPÓN · SHOGATSU 2027 (OCULTO TEMPORALMENTE — REUTILIZAR PRÓXIMO AÑO) ============ */
     'ano-nuevo-japon-2027': {
+        hidden: true, // Oculto temporalmente para reutilizar la próxima temporada de Año Nuevo
         title: 'Año Nuevo en Japón · Shogatsu 2027',
         subtitle: 'Tokio, Kioto, Osaka, Nara, Hakone, Kamakura & Yokohama',
         tagline: '12 días despidiendo el año y recibiendo el 2027 al estilo japonés entre templos, tradiciones y paisajes sagrados.',
@@ -1871,7 +1872,7 @@ TOURS['ano-nuevo-japon-2026-2027'] = TOURS['ano-nuevo-japon-2027']
 
 /* Tour display order — chronological 2027 sequence */
 export const TOUR_ORDER = [
-    'ano-nuevo-japon-2027',
+    // 'ano-nuevo-japon-2027', // Oculto temporalmente para reutilizar el próximo año
     'sakura-2027',
     'japon-corea-primavera-2027',
     'corea-primavera-2027',

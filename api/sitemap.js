@@ -29,7 +29,7 @@ const STATIC_PAGES = [
 
 /* ── Hardcoded tour slugs as fallback ───────── */
 const STATIC_TOUR_SLUGS = [
-    'ano-nuevo-japon-2027',
+    // 'ano-nuevo-japon-2027', // Oculto temporalmente para reutilizar el próximo año
     'sakura-2027',
     'japon-corea-primavera-2027',
     'corea-primavera-2027',

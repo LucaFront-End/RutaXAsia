@@ -51,7 +51,11 @@ export default function TourDetail() {
     }, [])
 
     // Auto-open PDF Lead Capture Modal after 7 seconds (once per tour/session)
+    const isPreview = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('preview')
+    const isHidden = Boolean(tour?.hidden) && !isPreview
+
     useEffect(() => {
+        if (!tour || isHidden) return
         const popupKey = `pdf_popup_auto_${slug}`
         const hasShown = sessionStorage.getItem(popupKey)
         if (!hasShown) {
@@ -61,13 +65,16 @@ export default function TourDetail() {
             }, 7000)
             return () => clearTimeout(timer)
         }
-    }, [slug])
+    }, [slug, tour, isHidden])
 
-    if (!tour) {
+    if (!tour || isHidden) {
         return (
             <div className="td-notfound">
-                <h1>Tour no encontrado</h1>
-                <p>El viaje que buscás no existe o ya no está disponible.</p>
+                <Helmet>
+                    <meta name="robots" content="noindex" />
+                </Helmet>
+                <h1>Tour no disponible actualmente</h1>
+                <p>El viaje que buscás no está activo en esta temporada. Explorá nuestras próximas salidas disponibles.</p>
                 <Link to="/" className="btn btn-primary">Volver al inicio</Link>
             </div>
         )

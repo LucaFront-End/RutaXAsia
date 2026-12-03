@@ -16,7 +16,7 @@ import './TripSelectorBar.css'
 
 const DESTINOS_OPTIONS = [
     { label: 'Japón a la Carta', slug: '/viajes/japon', icon: '⛩️' },
-    { label: 'Año Nuevo en Japón 2027', slug: '/tours/ano-nuevo-japon-2027', icon: '🎍' },
+    // { label: 'Año Nuevo en Japón 2027', slug: '/tours/ano-nuevo-japon-2027', icon: '🎍' }, // Oculto temporalmente para reutilizar el próximo año
     { label: 'Sakura 2027 (2 salidas)', slug: '/tours/sakura-2027', icon: '🌸' },
     { label: 'Japón y Corea Primavera 2027', slug: '/tours/japon-corea-primavera-2027', icon: '🌸' },
     { label: 'Verano en Japón 2027 (2 salidas)', slug: '/tours/verano-japon-2027', icon: '☀️' },

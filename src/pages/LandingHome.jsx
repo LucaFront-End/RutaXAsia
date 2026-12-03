@@ -92,6 +92,7 @@ const TESTIMONIALS = [
 
 /* ===== TRIPS DATA (for boarding pass cards section — chronological 2027) ===== */
 const TRIPS = [
+    /* === OCULTO TEMPORALMENTE (reutilizar próximo año) ===
     {
         id: 'ano-nuevo-japon-2027',
         title: 'Año Nuevo en Japón 2027',
@@ -109,6 +110,7 @@ const TRIPS = [
         heroImage: '/images/tours/ano-nuevo-japon.jpg',
         includes: ['10 noches con desayuno', 'Tren bala Shinkansen', 'Hatsumode en Kioto', 'Guía en español 24/7'],
     },
+    ======================================================== */
     {
         id: 'sakura-2027',
         title: 'Sakura 2027',

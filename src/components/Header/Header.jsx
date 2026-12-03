@@ -6,7 +6,7 @@ import './Header.css'
 const WHATSAPP_URL = 'https://wa.me/525657929121?text=SW-Hola%20quiero%20cotizar%20un%20viaje'
 
 const TOUR_LINKS = [
-    { slug: 'ano-nuevo-japon-2027', title: 'Año Nuevo en Japón 2027', flag: 'jp', sub: 'Japón · 27 Dic 2026 – 7 Ene 2027' },
+    // { slug: 'ano-nuevo-japon-2027', title: 'Año Nuevo en Japón 2027', flag: 'jp', sub: 'Japón · 27 Dic 2026 – 7 Ene 2027' }, // Oculto temporalmente para reutilizar el próximo año
     { slug: 'sakura-2027', title: 'Sakura 2027 (2 salidas)', flag: 'jp', sub: 'Japón · 22 Mar – 2 Abr · 29 Mar – 9 Abr' },
     { slug: 'japon-corea-primavera-2027', title: 'Japón y Corea Primavera', flag: 'jp', flags: ['jp', 'kr'], sub: 'Japón & Corea · 16 – 29 Mayo 2027' },
     { slug: 'corea-primavera-2027', title: 'Corea en Primavera 2027', flag: 'kr', sub: 'Corea del Sur · 31 May – 11 Jun 2027' },
