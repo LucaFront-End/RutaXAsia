@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import TripSelectorBar from '../components/JaponTripBuilder/TripSelectorBar'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
+import { useTripSearch } from '../context/TripContext'
+import { useTrackingConfig } from '../lib/trackingService'
 
 
 const WHATSAPP_BASE = 'https://wa.me/525657929121?text='
@@ -426,13 +429,33 @@ function Home({ cityOverride } = {}) {
         }
     }, [])
 
+    const { formatPriceText } = useTripSearch()
+    const { config: trackingConfig } = useTrackingConfig()
     const currentTrip = TRIPS[activeSlide]
+    const homeSeoTitle = (trackingConfig?.seoEnabled && trackingConfig?.seoTitle)
+        ? trackingConfig.seoTitle
+        : 'RutaXAsia | Agencia #1 de Viajes a Japón desde México'
+    const homeSeoDesc = (trackingConfig?.seoEnabled && trackingConfig?.seoDescription)
+        ? trackingConfig.seoDescription
+        : 'RutaXAsia, agencia #1 de viajes a Japón desde México. Encuentra viaje a Japón desde México, viajes a Corea del Sur, tours a Japón y los mejores precios a Japón.'
+    const homeOgTitle = (trackingConfig?.seoEnabled && (trackingConfig?.ogTitle || trackingConfig?.seoTitle))
+        ? (trackingConfig.ogTitle || trackingConfig.seoTitle)
+        : homeSeoTitle
+    const homeOgDesc = (trackingConfig?.seoEnabled && (trackingConfig?.ogDescription || trackingConfig?.seoDescription))
+        ? (trackingConfig.ogDescription || trackingConfig.seoDescription)
+        : homeSeoDesc
+    const homeOgImage = (trackingConfig?.seoEnabled && trackingConfig?.ogImage)
+        ? trackingConfig.ogImage
+        : 'https://www.rutaxasia.com/logo.png'
 
     return (
         <>
             <Helmet>
-                <title>RutaXAsia | Agencia #1 de Viajes a Japón desde México</title>
-                <meta name="description" content="RutaXAsia, agencia #1 de viajes a Japón desde México. Encuentra viaje a Japón desde México, viajes a Corea del Sur, tours a Japón y los mejores precios a Japón." />
+                <title>{homeSeoTitle}</title>
+                <meta name="description" content={homeSeoDesc} />
+                <meta property="og:title" content={homeOgTitle} />
+                <meta property="og:description" content={homeOgDesc} />
+                <meta property="og:image" content={homeOgImage} />
             </Helmet>
 
             {/* ===== HERO CAROUSEL ===== */}
@@ -885,6 +908,9 @@ function Home({ cityOverride } = {}) {
                         <span className="section-tag">Próximas Salidas</span>
                         <h2 className="section-title">Viajes que están por <span className="text-accent">despegar</span></h2>
                         <p className="section-subtitle">Grupos reducidos, experiencias completas. Aparta tu lugar.</p>
+                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                            <CurrencySwitcher variant="inline" />
+                        </div>
                     </div>
                     <div className="bp-grid">
                         {TRIPS.map((trip, i) => (
@@ -923,7 +949,7 @@ function Home({ cityOverride } = {}) {
                                         </div>
                                         <div className="bp-detail">
                                             <span className="bp-detail-label">PRECIO</span>
-                                            <span className="bp-detail-value">{trip.price}</span>
+                                            <span className="bp-detail-value">{formatPriceText(trip.price)}</span>
                                         </div>
                                     </div>
 

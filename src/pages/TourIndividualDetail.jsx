@@ -2,6 +2,8 @@ import { useState, useEffect, useMemo } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { fetchTourIndividuales } from '../lib/wixClient'
+import { useTripSearch } from '../context/TripContext'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import CheckoutModal from '../components/JaponTripBuilder/CheckoutModal'
 import TourDateRestrictionModal from '../components/TourDateRestrictionModal'
 import { checkTourDateRestrictions, getMinTourDate } from '../utils/seasonDates'
@@ -121,7 +123,8 @@ export default function TourIndividualDetail() {
     const unitPrice = modality === 'anfitrion' ? priceAnfitrion : priceLocatario
     const totalPrice = unitPrice * travelers
 
-    const formatPrice = (n) => `$${(n || 0).toLocaleString('es-MX')}`
+    const { currency, formatPrice: formatCurrencyPrice } = useTripSearch()
+    const formatPrice = (n) => formatCurrencyPrice(n)
 
     const formatDateLabel = (dStr) => {
         if (!dStr) return 'Fecha a coordinar'
@@ -314,7 +317,7 @@ export default function TourIndividualDetail() {
                                                 <span className="tour-mod-badge">Opción Más Recomendada</span>
                                             </div>
                                         </div>
-                                        <span className="tour-mod-box-price">{formatPrice(priceAnfitrion)} MXN</span>
+                                        <span className="tour-mod-box-price">{formatPrice(priceAnfitrion)} {currency}</span>
                                     </div>
                                     <p className="tour-mod-box-desc">
                                         Coordinador oficial de RutaXAsia que te acompaña, orienta en transporte y asiste en cada momento para que disfrutes sin preocupaciones.
@@ -333,7 +336,7 @@ export default function TourIndividualDetail() {
                                                 <span className="tour-mod-badge tour-mod-badge--local">Guía Local de la Zona</span>
                                             </div>
                                         </div>
-                                        <span className="tour-mod-box-price">{formatPrice(priceLocatario)} MXN</span>
+                                        <span className="tour-mod-box-price">{formatPrice(priceLocatario)} {currency}</span>
                                     </div>
                                     <p className="tour-mod-box-desc">
                                         Guía especializado de la zona que te sumerge en la historia, tradiciones y rincones auténticos del destino.
@@ -379,10 +382,13 @@ export default function TourIndividualDetail() {
                     <div className="tour-detail-sidebar-col">
                         <div className="tour-booking-sticky-card">
                             <div className="tour-booking-header">
+                                <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '10px' }}>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
                                 <span className="tour-booking-label">Precio por persona</span>
                                 <div className="tour-booking-price-row">
                                     <strong className="tour-booking-main-price">{formatPrice(unitPrice)}</strong>
-                                    <span className="tour-booking-currency">MXN</span>
+                                    <span className="tour-booking-currency">{currency}</span>
                                 </div>
                                 <span className="tour-booking-subtext">Impuestos y coordinación incluidos</span>
                             </div>
@@ -464,12 +470,12 @@ export default function TourIndividualDetail() {
                                 {/* Summary & Calculation */}
                                 <div className="tour-booking-calc-summary">
                                     <div className="tour-calc-row">
-                                        <span>{formatPrice(unitPrice)} MXN × {travelers} pers.</span>
-                                        <strong>{formatPrice(totalPrice)} MXN</strong>
+                                        <span>{formatPrice(unitPrice)} {currency} × {travelers} pers.</span>
+                                        <strong>{formatPrice(totalPrice)} {currency}</strong>
                                     </div>
                                     <div className="tour-calc-total-row">
                                         <span>Total Estimado:</span>
-                                        <strong className="tour-calc-total-val">{formatPrice(totalPrice)} MXN</strong>
+                                        <strong className="tour-calc-total-val">{formatPrice(totalPrice)} {currency}</strong>
                                     </div>
                                 </div>
 
@@ -538,7 +544,7 @@ export default function TourIndividualDetail() {
                                         <h4>{relTour.title}</h4>
                                         <div className="tour-related-footer">
                                             <span className="tour-related-price">
-                                                Desde <strong>{relTour.priceAnfitrion || relTour.priceText || '$800 MXN'}</strong>
+                                                Desde <strong>{relTour.priceAnfitrionNum ? formatCurrencyPrice(relTour.priceAnfitrionNum, { showCode: true }) : (relTour.priceAnfitrion || relTour.priceText || formatCurrencyPrice(800, { showCode: true }))}</strong>
                                             </span>
                                             <span className="tour-related-btn">Ver Tour →</span>
                                         </div>

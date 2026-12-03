@@ -572,10 +572,41 @@
 }
 
 /* Desktop Navbar Actions & Account Button */
+.navbar-mobile-currency-item {
+  display: none !important;
+}
+
+@media (max-width: 1260px) and (min-width: 901px) {
+  .navbar-container {
+    padding: 0 1.25rem;
+  }
+
+  .navbar-menu {
+    gap: 1.15rem;
+  }
+
+  .navbar-cta {
+    padding: 0.55rem 1.05rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .navbar-mobile-currency-item {
+    display: flex !important;
+    justify-content: center;
+    margin-top: 0.25rem;
+  }
+
+  .navbar-menu {
+    gap: 1.85rem;
+  }
+}
+
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .navbar-account-btn {

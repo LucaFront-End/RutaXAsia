@@ -1,0 +1,776 @@
+/* ================================================================
+   RUTAXASIA — Meta Pixel, Meta Tags & Global Tracking Console (/admin-meta)
+   Ported cleanly from ARXEM MetaAdminView architecture
+   ================================================================ */
+
+.rxa-admin-page {
+    min-height: 100vh;
+    background: linear-gradient(180deg, #f7f7f4 0%, #efefe9 100%);
+    padding: 2rem 0 4.5rem;
+    font-family: var(--font-body, 'Inter', system-ui, -apple-system, sans-serif);
+    color: #0d1117;
+}
+
+.rxa-admin-container {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+}
+
+.rxa-admin-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.rxa-admin-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #0d1117;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(13, 17, 23, 0.12);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-back:hover {
+    background: #0d1117;
+    color: #f7f7f4;
+}
+
+.rxa-admin-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: #0d1117;
+    color: #f7f7f4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.rxa-admin-hero {
+    background: linear-gradient(135deg, #0d1117 0%, #172030 100%);
+    color: #f7f7f4;
+    border-radius: 24px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 20px 44px rgba(13, 17, 23, 0.16);
+    border: 1px solid rgba(96, 165, 250, 0.22);
+}
+
+.rxa-admin-hero-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.15rem;
+}
+
+.rxa-admin-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #60a5fa;
+    margin-bottom: 0.5rem;
+}
+
+.rxa-admin-hero h1 {
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    margin: 0;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+.rxa-admin-hero p {
+    margin: 0.55rem 0 0;
+    font-size: 0.88rem;
+    color: rgba(247, 247, 244, 0.78);
+    max-width: 650px;
+    line-height: 1.55;
+}
+
+.rxa-admin-hero code {
+    color: #93c5fd;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.rxa-admin-session-box {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(96, 165, 250, 0.3);
+    border-radius: 16px;
+    padding: 0.9rem 1.1rem;
+    min-width: 245px;
+}
+
+.rxa-admin-session-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: #93c5fd;
+    font-weight: 700;
+}
+
+.rxa-admin-session-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 2px;
+}
+
+.rxa-admin-session-email {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    color: #60a5fa;
+    margin-top: 2px;
+}
+
+.rxa-admin-logout-btn {
+    margin-top: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: transparent;
+    color: #f7f7f4;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-logout-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.rxa-admin-loading {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    color: rgba(13, 17, 23, 0.6);
+    font-size: 0.9rem;
+}
+
+.rxa-admin-auth-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 2rem 1.85rem;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    box-shadow: 0 14px 36px rgba(13, 17, 23, 0.06);
+    max-width: 540px;
+    margin: 0 auto;
+}
+
+.rxa-admin-auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(0, 82, 255, 0.1);
+    color: #0052ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.rxa-admin-auth-title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: #0d1117;
+}
+
+.rxa-admin-auth-desc {
+    font-size: 0.86rem;
+    color: rgba(13, 17, 23, 0.68);
+    margin: 0.45rem 0 1.25rem;
+    line-height: 1.55;
+}
+
+.rxa-admin-forbidden {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+    padding: 1.15rem;
+    margin-bottom: 1.25rem;
+}
+
+.rxa-admin-forbidden-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #991b1b;
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.rxa-admin-forbidden p {
+    font-size: 0.84rem;
+    color: #7f1d1d;
+    margin: 0.5rem 0 0.85rem;
+    line-height: 1.5;
+}
+
+.rxa-admin-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin-bottom: 1.1rem;
+}
+
+.rxa-admin-alert--error {
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.rxa-admin-alert--success {
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.rxa-admin-alert--info {
+    background: rgba(0, 82, 255, 0.06);
+    color: #0052ff;
+    border: 1px solid rgba(0, 82, 255, 0.22);
+}
+
+.rxa-admin-form {
+    display: grid;
+    gap: 0.95rem;
+}
+
+.rxa-admin-two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.95rem;
+}
+
+.rxa-admin-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0d1117;
+    margin-bottom: 0.4rem;
+}
+
+.rxa-admin-input,
+.rxa-admin-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.72rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid rgba(13, 17, 23, 0.16);
+    font-size: 0.88rem;
+    color: #0d1117;
+    background: #f7f7f4;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rxa-admin-input:focus,
+.rxa-admin-textarea:focus {
+    outline: none;
+    border-color: #0052ff;
+    box-shadow: 0 0 0 3px rgba(0, 82, 255, 0.12);
+    background: #ffffff;
+}
+
+.rxa-admin-input--mono,
+.rxa-admin-textarea--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.rxa-admin-textarea {
+    resize: vertical;
+}
+
+.rxa-admin-password-wrap {
+    position: relative;
+}
+
+.rxa-admin-password-wrap .rxa-admin-input {
+    padding-right: 2.65rem;
+}
+
+.rxa-admin-eye-btn {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(13, 17, 23, 0.55);
+    background: transparent;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rxa-admin-submit-btn {
+    width: 100%;
+    padding: 0.85rem 1.15rem;
+    border-radius: 999px;
+    border: none;
+    background: #0d1117;
+    color: #f7f7f4;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-submit-btn:hover:not(:disabled) {
+    background: #0052ff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(0, 82, 255, 0.25);
+}
+
+.rxa-admin-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.rxa-admin-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 1.15rem 0;
+    color: rgba(13, 17, 23, 0.5);
+    font-size: 0.76rem;
+}
+
+.rxa-admin-divider span {
+    flex: 1;
+    height: 1px;
+    background: rgba(13, 17, 23, 0.12);
+}
+
+.rxa-admin-oauth-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(13, 17, 23, 0.16);
+    background: #ffffff;
+    color: #0d1117;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-oauth-btn:hover:not(:disabled) {
+    background: #f7f7f4;
+    border-color: #0052ff;
+}
+
+.rxa-admin-console {
+    display: grid;
+    gap: 1.35rem;
+}
+
+.rxa-admin-status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.8rem;
+}
+
+.rxa-admin-stat-card {
+    background: #ffffff;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    border-radius: 16px;
+    padding: 0.95rem 1.1rem;
+}
+
+.rxa-admin-stat-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(13, 17, 23, 0.55);
+    font-weight: 600;
+}
+
+.rxa-admin-stat-val {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.35rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #0d1117;
+}
+
+.rxa-admin-stat-val.is-active {
+    color: #047857;
+}
+
+.rxa-admin-stat-val.is-muted {
+    color: rgba(13, 17, 23, 0.55);
+}
+
+.rxa-admin-card {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 1.6rem;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    box-shadow: 0 8px 24px rgba(13, 17, 23, 0.04);
+    display: grid;
+    gap: 1.1rem;
+}
+
+.rxa-admin-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.rxa-admin-card-title {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: #0d1117;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rxa-admin-card-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.83rem;
+    color: rgba(13, 17, 23, 0.65);
+    line-height: 1.5;
+}
+
+.rxa-admin-subblock {
+    border-top: 1px solid rgba(13, 17, 23, 0.08);
+    padding-top: 1rem;
+    display: grid;
+    gap: 0.9rem;
+}
+
+.rxa-admin-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid rgba(13, 17, 23, 0.16);
+    background: #f7f7f4;
+    color: #0d1117;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-secondary-btn:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #0052ff;
+    color: #0052ff;
+}
+
+.rxa-admin-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 14px;
+    border: 1px solid rgba(13, 17, 23, 0.12);
+    background: #f7f7f4;
+    cursor: pointer;
+}
+
+.rxa-admin-toggle.is-checked {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.rxa-admin-toggle-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #0d1117;
+}
+
+.rxa-admin-toggle-desc {
+    font-size: 0.76rem;
+    color: rgba(13, 17, 23, 0.6);
+    margin-top: 2px;
+}
+
+.rxa-admin-switch-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.rxa-admin-switch-wrap input {
+    position: absolute;
+    opacity: 0;
+    width: 48px;
+    height: 26px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.rxa-admin-switch-track {
+    display: block;
+    width: 48px;
+    height: 26px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.2s ease;
+    position: relative;
+}
+
+.rxa-admin-toggle.is-checked .rxa-admin-switch-track {
+    background: #10b981;
+}
+
+.rxa-admin-switch-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: left 0.2s ease;
+}
+
+.rxa-admin-toggle.is-checked .rxa-admin-switch-knob {
+    left: 25px;
+}
+
+.rxa-admin-preview-box {
+    background: #0d1117;
+    color: #f7f7f4;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-x: auto;
+    line-height: 1.6;
+}
+
+.rxa-admin-preview-comment {
+    color: #93c5fd;
+    margin-bottom: 4px;
+}
+
+.rxa-admin-events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+}
+
+.rxa-admin-event-pill {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    background: #f7f7f4;
+}
+
+.rxa-admin-event-name {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0052ff;
+}
+
+.rxa-admin-event-desc {
+    font-size: 0.76rem;
+    color: rgba(13, 17, 23, 0.65);
+    margin-top: 0.25rem;
+    line-height: 1.45;
+}
+
+.rxa-admin-feed-item {
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+    background: #f7f7f4;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.rxa-admin-feed-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #0d1117;
+}
+
+.rxa-admin-feed-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rxa-admin-feed-input {
+    flex: 1 1 280px;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(13, 17, 23, 0.14);
+    background: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    color: #0d1117;
+}
+
+.rxa-admin-feed-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.82rem;
+    border-radius: 8px;
+    border: 1px solid rgba(13, 17, 23, 0.14);
+    background: #ffffff;
+    color: #0d1117;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-feed-btn:hover {
+    border-color: #0052ff;
+    color: #0052ff;
+}
+
+.rxa-admin-feed-btn.is-copied {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #a7f3d0;
+}
+
+.rxa-admin-actions-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 1.05rem 1.25rem;
+    border: 1px solid rgba(13, 17, 23, 0.1);
+}
+
+.rxa-admin-actions-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.rxa-admin-publish-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    border-radius: 999px;
+    border: none;
+    background: #0d1117;
+    color: #f7f7f4;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    box-shadow: 0 8px 20px rgba(13, 17, 23, 0.18);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rxa-admin-publish-btn:hover:not(:disabled) {
+    background: #0052ff;
+    transform: translateY(-1px);
+}
+
+.rxa-admin-publish-btn:disabled {
+    opacity: 0.75;
+    cursor: wait;
+}
+
+.rxa-admin-warning-box {
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+    .rxa-admin-page {
+        padding: 1.25rem 0 3.5rem;
+    }
+
+    .rxa-admin-hero {
+        padding: 1.35rem 1.15rem;
+        border-radius: 18px;
+    }
+
+    .rxa-admin-auth-card,
+    .rxa-admin-card {
+        padding: 1.25rem 1.1rem;
+        border-radius: 18px;
+    }
+
+    .rxa-admin-session-box {
+        width: 100%;
+    }
+
+    .rxa-admin-publish-btn,
+    .rxa-admin-actions-left .rxa-admin-secondary-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .rxa-admin-actions-left {
+        width: 100%;
+    }
+}

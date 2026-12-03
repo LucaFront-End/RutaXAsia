@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { fetchTourIndividuales } from '../../lib/wixClient'
+import { useTripSearch } from '../../context/TripContext'
 import './RecommendedExperiencesCMS.css'
 
 const CATEGORIES_CONFIG = [
@@ -140,6 +141,7 @@ export default function RecommendedExperiencesCMS({
     planStyle = 'Esencial',
     onPreselectTours = null
 }) {
+    const { currency, formatPrice: formatCurrencyPrice } = useTripSearch()
     const [tours, setTours] = useState([])
     const [loading, setLoading] = useState(true)
     const [openCategories, setOpenCategories] = useState(['rutas'])
@@ -283,9 +285,9 @@ export default function RecommendedExperiencesCMS({
                     <div className="rec-cms-card-footer">
                         <div className="rec-cms-card-price">
                             {isFreeForPlan ? (
-                                <span style={{ color: '#059669', fontWeight: 800 }}>$0 MXN (Gratis)</span>
+                                <span style={{ color: '#059669', fontWeight: 800 }}>$0 {currency} (Gratis)</span>
                             ) : (
-                                <span>+{tour.priceText || (tour.priceNum ? `$${tour.priceNum.toLocaleString('es-MX')} MXN` : 'Consultar')}</span>
+                                <span>+{tour.priceNum ? formatCurrencyPrice(tour.priceNum, { showCode: true }) : (tour.priceText || 'Consultar')}</span>
                             )}
                         </div>
                         {onToggleExperience && (
@@ -541,7 +543,7 @@ export default function RecommendedExperiencesCMS({
                                     {checkIsFreeForThisPlan(detailDrawerTour) ? 'Incluido en tu plan:' : 'Precio Extra:'}
                                 </span>
                                 <strong style={{ fontSize: '1.25rem', color: checkIsFreeForThisPlan(detailDrawerTour) ? '#059669' : 'var(--color-primary, #e11d48)', fontWeight: 900 }}>
-                                    {checkIsFreeForThisPlan(detailDrawerTour) ? '$0 MXN (Gratis)' : (detailDrawerTour.priceText || (detailDrawerTour.priceNum ? `$${detailDrawerTour.priceNum.toLocaleString('es-MX')} MXN` : 'Consultar'))}
+                                    {checkIsFreeForThisPlan(detailDrawerTour) ? `$0 ${currency} (Gratis)` : (detailDrawerTour.priceNum ? formatCurrencyPrice(detailDrawerTour.priceNum, { showCode: true }) : (detailDrawerTour.priceText || 'Consultar'))}
                                 </strong>
                             </div>
                             {onToggleExperience && (

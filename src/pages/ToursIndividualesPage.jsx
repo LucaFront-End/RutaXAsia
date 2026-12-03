@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { fetchTourIndividuales } from '../lib/wixClient'
 import { useTripSearch } from '../context/TripContext'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import FloatingTicket from '../components/JaponTripBuilder/FloatingTicket'
 import CheckoutModal from '../components/JaponTripBuilder/CheckoutModal'
 import TourDateRestrictionModal from '../components/TourDateRestrictionModal'
@@ -80,10 +81,13 @@ export default function ToursIndividualesPage({ whatsappOnly = false }) {
     const isCheckoutExplicit = location.search.includes('mode=checkout') || location.search.includes('checkout=1')
     const isWhatsAppMode = isCheckoutExplicit ? false : (Boolean(whatsappOnly) || isWhatsAppUrl)
 
-    const formatPrice = (num) => `$${Math.round(num || 0).toLocaleString('es-MX')} MXN`
-    const formatPriceNumOnly = (num) => `$${Math.round(num || 0).toLocaleString('es-MX')}`
-
-    const { tripSearch: selectorData } = useTripSearch()
+    const {
+        tripSearch: selectorData,
+        currency,
+        formatPrice: formatCurrencyPrice,
+    } = useTripSearch()
+    const formatPrice = (num) => formatCurrencyPrice(num, { showCode: true })
+    const formatPriceNumOnly = (num) => formatCurrencyPrice(num)
     const [tours, setTours] = useState([])
     const [loading, setLoading] = useState(true)
 
@@ -385,7 +389,7 @@ function getCityIcon(cityName = '') {
 🎋 Modalidad: ${modalityLabel}
 📅 Fecha deseada: ${formatDateLabel(date) || 'Por definir'}
 👥 Pasajeros: ${qty} persona${qty > 1 ? 's' : ''}
-💰 Cotización estimada: $${total.toLocaleString('es-MX')} MXN
+💰 Cotización estimada: ${formatCurrencyPrice(total, { showCode: true })}
 
 ¿Tienen disponibilidad y más información?`
         return `${WHATSAPP_BASE}${encodeURIComponent(msg)}`
@@ -577,6 +581,8 @@ function getCityIcon(cityName = '') {
                             options={sortOptions}
                             ariaLabel="Ordenar tours"
                         />
+
+                        <CurrencySwitcher variant="inline" />
                     </div>
                 </div>
 
@@ -610,7 +616,7 @@ function getCityIcon(cityName = '') {
                                     basePrice={0}
                                     extraTotal={totalToursPrice}
                                     hideQuantity={true}
-                                    customReserveBtnText={totalToursPrice > 0 ? `💳 Pagar / Reservar ($${totalToursPrice.toLocaleString('es-MX')} MXN)` : '💳 Pagar / Reservar en Línea'}
+                                    customReserveBtnText={totalToursPrice > 0 ? `💳 Pagar / Reservar (${formatCurrencyPrice(totalToursPrice, { showCode: true })})` : '💳 Pagar / Reservar en Línea'}
                                     customWhatsAppBtnText={isWhatsAppMode ? '💬 Reservar por WhatsApp' : '💬 Consultar por WhatsApp'}
                                     onOpenCheckout={isWhatsAppMode ? null : () => {
                                         if (selectedTours.length === 0) {
@@ -800,7 +806,7 @@ function getCityIcon(cityName = '') {
                                                             <strong className="tours-indiv-price-val">
                                                                 {formatPriceNumOnly(tourTotalForQty)}
                                                             </strong>
-                                                            <span className="tours-indiv-price-currency">MXN</span>
+                                                            <span className="tours-indiv-price-currency">{currency}</span>
                                                         </div>
                                                     </div>
 
@@ -1030,7 +1036,7 @@ function getCityIcon(cityName = '') {
                                     </span>
                                     <div className="tours-drawer-footer-val">
                                         <strong>{formatPriceNumOnly(drawerTotalPrice)}</strong>
-                                        <span>MXN</span>
+                                        <span>{currency}</span>
                                     </div>
                                 </div>
 

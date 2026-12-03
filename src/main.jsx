@@ -31,6 +31,8 @@ import UserPortalPage from './pages/UserPortalPage'
 import ComunidadComentarios from './pages/ComunidadComentarios'
 import Portafolio from './pages/Portafolio'
 import RegistroTurismo from './pages/RegistroTurismo'
+import MetaAdminPage from './pages/MetaAdminPage'
+import TrackingScriptsManager from './components/TrackingScriptsManager'
 
 import { TripProvider } from './context/TripContext'
 
@@ -39,7 +41,10 @@ createRoot(document.getElementById('root')).render(
         <HelmetProvider>
             <TripProvider>
                 <BrowserRouter>
+                    <TrackingScriptsManager />
                     <Routes>
+                        <Route path="/admin-meta" element={<MetaAdminPage />} />
+                        <Route path="/admin/meta" element={<MetaAdminPage />} />
                         <Route path="/" element={<App />}>
                         <Route index element={<Home />} />
                         <Route path="tours/sakura-2027-v2" element={<TourDetailSakuraV2 />} />

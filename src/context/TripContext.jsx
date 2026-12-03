@@ -1,8 +1,12 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { fetchPreciosCategoriasDiasWithMeta } from '../lib/wixClient'
 import { syncSeasonsWithCms, SEASONS_INFO } from '../utils/seasonDates'
 
 const TripContext = createContext()
+
+const CURRENCY_STORAGE_KEY = 'rutaxasia_currency_v1'
+const FX_STORAGE_KEY = 'rutaxasia_fx_rate_v1'
+const FALLBACK_EFFECTIVE_RATE = 20.55
 
 const DEFAULT_TRIP_SEARCH = {
     destino: 'japon',
@@ -12,6 +16,32 @@ const DEFAULT_TRIP_SEARCH = {
     selectedMonth: 'Octubre 2026',
     adults: 2,
     children: 0,
+}
+
+function readStoredCurrency() {
+    if (typeof window === 'undefined') return 'MXN'
+    try {
+        const val = window.localStorage.getItem(CURRENCY_STORAGE_KEY)
+        if (val === 'USD' || val === 'MXN') return val
+    } catch {
+        // ignore storage errors
+    }
+    return 'MXN'
+}
+
+function readStoredFxRate() {
+    if (typeof window === 'undefined') return null
+    try {
+        const raw = window.localStorage.getItem(FX_STORAGE_KEY)
+        if (!raw) return null
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed.effectiveRate === 'number' && parsed.effectiveRate > 0) {
+            return parsed
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return null
 }
 
 export function TripProvider({ children }) {
@@ -34,7 +64,8 @@ export function TripProvider({ children }) {
     })
 
     const [cmsPrices, setCmsPrices] = useState([])
-    const [exchangeRate, setExchangeRate] = useState(null)
+    const [currency, setCurrencyState] = useState(() => readStoredCurrency())
+    const [exchangeRate, setExchangeRate] = useState(() => readStoredFxRate())
     const [seasonsInfo, setSeasonsInfo] = useState(SEASONS_INFO)
 
     // Synchronize seasons and pricing dynamically with Wix CMS PreciosporCategoriasydias
@@ -43,8 +74,13 @@ export function TripProvider({ children }) {
         fetchPreciosCategoriasDiasWithMeta()
             .then(({ prices, exchangeRate: fx }) => {
                 if (!isMounted) return
-                if (fx) {
+                if (fx && typeof fx.effectiveRate === 'number' && fx.effectiveRate > 0) {
                     setExchangeRate(fx)
+                    try {
+                        window.localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(fx))
+                    } catch {
+                        // ignore storage quota errors
+                    }
                 }
                 if (Array.isArray(prices) && prices.length > 0) {
                     setCmsPrices(prices)
@@ -71,8 +107,113 @@ export function TripProvider({ children }) {
         setTripSearch(prev => ({ ...prev, ...fields }))
     }
 
+    const setCurrency = useCallback((nextCurrency) => {
+        const normalized = nextCurrency === 'USD' ? 'USD' : 'MXN'
+        setCurrencyState(normalized)
+        if (typeof window !== 'undefined') {
+            try {
+                window.localStorage.setItem(CURRENCY_STORAGE_KEY, normalized)
+            } catch {
+                // ignore storage errors
+            }
+        }
+    }, [])
+
+    const toggleCurrency = useCallback(() => {
+        setCurrencyState((prev) => {
+            const next = prev === 'MXN' ? 'USD' : 'MXN'
+            if (typeof window !== 'undefined') {
+                try {
+                    window.localStorage.setItem(CURRENCY_STORAGE_KEY, next)
+                } catch {
+                    // ignore storage errors
+                }
+            }
+            return next
+        })
+    }, [])
+
+    const effectiveRate =
+        exchangeRate?.effectiveRate && exchangeRate.effectiveRate > 0
+            ? exchangeRate.effectiveRate
+            : FALLBACK_EFFECTIVE_RATE
+
+    const formatPrice = useCallback(
+        (amountMxn, opts = {}) => {
+            const decimals = typeof opts?.decimals === 'number' ? opts.decimals : 0
+            const rawMxn = Number(amountMxn)
+            const safeMxn = Number.isFinite(rawMxn) ? rawMxn : 0
+
+            if (currency === 'USD') {
+                const useExactUsd =
+                    typeof opts?.priceUsd === 'number' &&
+                    Number.isFinite(opts.priceUsd) &&
+                    opts.priceUsd > 0
+                const rawUsd = useExactUsd ? opts.priceUsd : safeMxn / effectiveRate
+                const roundedUsd =
+                    decimals === 0 ? Math.round(rawUsd) : Number(rawUsd.toFixed(decimals))
+                const formatted = roundedUsd.toLocaleString('en-US', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals,
+                })
+                return opts?.showCode ? `$${formatted} USD` : `$${formatted}`
+            }
+
+            const roundedMxn =
+                decimals === 0 ? Math.round(safeMxn) : Number(safeMxn.toFixed(decimals))
+            const formatted = roundedMxn.toLocaleString('es-MX', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals,
+            })
+            return opts?.showCode ? `$${formatted} MXN` : `$${formatted}`
+        },
+        [currency, effectiveRate]
+    )
+
+    const formatPriceText = useCallback(
+        (text) => {
+            if (!text || typeof text !== 'string' || currency !== 'USD') {
+                return text || ''
+            }
+            let out = text.replace(
+                /\$([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.\d+)?\s*MXN\b/gi,
+                (match, numStr) => {
+                    const n = parseFloat(numStr.replace(/,/g, ''))
+                    if (!Number.isFinite(n)) return match
+                    const usd = Math.round(n / effectiveRate)
+                    return `$${usd.toLocaleString('en-US')} USD`
+                }
+            )
+            out = out.replace(
+                /\$([0-9]{1,3}(?:,[0-9]{3})+)(?:\.\d+)?(?!\s*(?:USD|MXN))/gi,
+                (match, numStr) => {
+                    const n = parseFloat(numStr.replace(/,/g, ''))
+                    if (!Number.isFinite(n)) return match
+                    const usd = Math.round(n / effectiveRate)
+                    return `$${usd.toLocaleString('en-US')} USD`
+                }
+            )
+            return out
+        },
+        [currency, effectiveRate]
+    )
+
     return (
-        <TripContext.Provider value={{ tripSearch, updateTripSearch, cmsPrices, exchangeRate, seasonsInfo }}>
+        <TripContext.Provider
+            value={{
+                tripSearch,
+                updateTripSearch,
+                cmsPrices,
+                seasonsInfo,
+                currency,
+                setCurrency,
+                toggleCurrency,
+                exchangeRate,
+                effectiveRate,
+                formatPrice,
+                formatPriceText,
+            }}
+        >
             {children}
         </TripContext.Provider>
     )

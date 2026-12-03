@@ -9,6 +9,7 @@ import TripSelectorBar from './TripSelectorBar'
 import FloatingTicket from './FloatingTicket'
 import RecommendedExperiencesCMS from './RecommendedExperiencesCMS'
 import KamakuraSplitHero from '../KamakuraSplitHero'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import { fetchPreciosCategoriasDias, fetchTourIndividuales } from '../../lib/wixClient'
 
 import { useTripSearch } from '../../context/TripContext'
@@ -30,7 +31,7 @@ export default function StepGuiado({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
     const [selectedDuration, setSelectedDuration] = useState(0) // 0: Express, 1: Clásico, 2: Explorador, 3: Grand Tour
     const [selectedExps, setSelectedExps] = useState([])
     const [selectedComps, setSelectedComps] = useState([])
@@ -272,7 +273,10 @@ export default function StepGuiado({
                         <div>
                             {/* Paso 1: Elige tu Pase de Viaje */}
                             <div style={{ marginBottom: 32 }}>
-                                <div className="step3-section-title">🎋 1. Elige tu Pase de Viaje Esencial</div>
+                                <div className="rxa-fx-section-bar">
+                                    <div className="step3-section-title">🎋 1. Elige tu Pase de Viaje Esencial</div>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
                                 <div className="libre-duration-grid">
                                     {packages.slice(0, 4).map((pkg, i) => (
                                         <div
@@ -287,8 +291,8 @@ export default function StepGuiado({
                                             <span className="libre-duration-pass-name">{pkg.name}</span>
                                             <div className="libre-duration-days">{pkg.daysNum} días</div>
                                             <div className="libre-duration-nights">{pkg.nightsNum} noches</div>
-                                            <div className="libre-duration-price">{pkg.price}</div>
-                                            <span className="libre-duration-per">MXN / persona</span>
+                                            <div className="libre-duration-price">{formatCurrencyPrice(pkg.priceNum, { priceUsd: pkg.precioUsd })}</div>
+                                            <span className="libre-duration-per">{currency} / persona</span>
                                         </div>
                                     ))}
                                 </div>
@@ -328,9 +332,9 @@ export default function StepGuiado({
                                     <div style={{ textAlign: 'right' }}>
                                         <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', opacity: 0.9 }}>Tarifa base</span>
                                         <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fff' }}>
-                                            {activePkg.price}
+                                            {formatCurrencyPrice(activePkg.priceNum, { priceUsd: activePkg.precioUsd })}
                                         </div>
-                                        <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>MXN / persona</span>
+                                        <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>{currency} / persona</span>
                                     </div>
                                 </div>
                             </div>
@@ -387,7 +391,7 @@ export default function StepGuiado({
                             temporadaKey={temporadaKey}
                             estilo="Esencial"
                             selectorData={selectorData}
-                            selectedPkg={{ name: activePkg.name, days: activePkg.days, priceNum: basePrice }}
+                            selectedPkg={{ name: activePkg.name, days: activePkg.days, priceNum: basePrice, precioUsd: activePkg.precioUsd || null }}
                             includedExps={includedExpsList}
                             addedItems={extraItems}
                             selectedComps={selectedComps}

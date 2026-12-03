@@ -13,6 +13,7 @@ import CheckoutModal from './CheckoutModal'
 import TripSelectorBar from './TripSelectorBar'
 import FloatingTicket from './FloatingTicket'
 import KamakuraSplitHero from '../KamakuraSplitHero'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import { fetchPreciosCategoriasDias, fetchTourIndividuales, fetchItinerariosCompletos } from '../../lib/wixClient'
 
 import { useTripSearch } from '../../context/TripContext'
@@ -33,7 +34,7 @@ export default function StepAcompanado({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
     const hero = EXP_HEROES.acompanado
 
     const [selectedPassIndex, setSelectedPassIndex] = useState(0) // 0: Explorador, 1: Grand Tour
@@ -82,6 +83,7 @@ export default function StepAcompanado({
                             days: p.diasYNochesCompletos || (isGrandTour ? '14 días 12 noches' : '12 días 10 noches'),
                             daysNum: isGrandTour ? 14 : 12,
                             priceNum: p.precioNum || (isGrandTour ? 72290 : 67490),
+                            precioUsd: p.precioUsd || null,
                             priceText: p.precioText,
                             freeTours: p.tourGratisQueIncluira || (isGrandTour ? 2 : 1),
                             limiteDeTours: p.limiteDeTours || (isGrandTour ? 12 : 10),
@@ -299,7 +301,10 @@ export default function StepAcompanado({
                         <div>
                             {/* Pass Selector Cards (Pase Explorador vs Pase Grand Tour) */}
                             <div style={{ marginBottom: 40 }}>
-                                <div className="step3-section-title">🎋 Elige la modalidad de tu Viaje Completo</div>
+                                <div className="rxa-fx-section-bar">
+                                    <div className="step3-section-title">🎋 Elige la modalidad de tu Viaje Completo</div>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
                                 <div className="libre-duration-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
                                     {packages.map((pkg, i) => {
                                         const isSelected = selectedPassIndex === i
@@ -317,8 +322,8 @@ export default function StepAcompanado({
                                                 <span className="libre-duration-pass-name" style={{ fontSize: '1.25rem' }}>{pkg.name}</span>
                                                 <div className="libre-duration-days">{pkg.days.split(' ')[0]} días</div>
                                                 <div className="libre-duration-nights">{pkg.days.split(' ').slice(1).join(' ')}</div>
-                                                <div className="libre-duration-price">{pkg.priceText || formatPrice(pkg.priceNum)}</div>
-                                                <span className="libre-duration-per">MXN / persona</span>
+                                                <div className="libre-duration-price">{formatCurrencyPrice(pkg.priceNum, { priceUsd: pkg.precioUsd })}</div>
+                                                <span className="libre-duration-per">{currency} / persona</span>
                                             </div>
                                         )
                                     })}
@@ -408,7 +413,7 @@ export default function StepAcompanado({
                             estilo="Completo"
                             selectorData={selectorData}
                             tourDate={cmsDatesText ? cmsDatesText.replace(' (Salida Grupal)', '') : (season?.key === 'momiji' ? '15 Oct — 28 Oct 2026' : '22 Marzo — 2 Abril 2027')}
-                            selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice }}
+                            selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice, precioUsd: activePass.precioUsd || null }}
                             includedExps={includedExpsList}
                             addedItems={extraItems}
                             selectedComps={selectedComps}
@@ -469,9 +474,9 @@ export default function StepAcompanado({
                                         <div className="jtb-tokyo-card-footer">
                                             <div className="jtb-tokyo-card-price-wrap">
                                                 <span className="jtb-tokyo-card-price">
-                                                    {t.priceText || (t.priceNum ? `$${t.priceNum.toLocaleString('es-MX')}` : '$1,850')}
+                                                    {formatCurrencyPrice(t.priceNum || 1850)}
                                                 </span>
-                                                <span className="jtb-tokyo-card-currency">MXN</span>
+                                                <span className="jtb-tokyo-card-currency">{currency}</span>
                                             </div>
                                             <button
                                                 type="button"

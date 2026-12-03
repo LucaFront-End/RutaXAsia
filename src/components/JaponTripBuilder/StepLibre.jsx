@@ -10,6 +10,7 @@ import TripSelectorBar from './TripSelectorBar'
 import FloatingTicket from './FloatingTicket'
 import RecommendedExperiencesCMS from './RecommendedExperiencesCMS'
 import KamakuraSplitHero from '../KamakuraSplitHero'
+import CurrencySwitcher from '../CurrencySwitcher/CurrencySwitcher'
 import { fetchPreciosCategoriasDias, fetchTourIndividuales } from '../../lib/wixClient'
 
 import { useTripSearch } from '../../context/TripContext'
@@ -30,7 +31,7 @@ export default function StepLibre({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
     const [selectedDuration, setSelectedDuration] = useState(0)
     const [addedExperiences, setAddedExperiences] = useState([])
     const [selectedComps, setSelectedComps] = useState([])
@@ -203,7 +204,8 @@ export default function StepLibre({
         name: passNames[selectedDuration] || 'Pase Elegido',
         days: pkgFromList.days,
         priceNum: pkgFromList.priceNum,
-        price: pkgFromList.price || formatPrice(pkgFromList.priceNum)
+        precioUsd: pkgFromList.precioUsd || null,
+        price: formatCurrencyPrice(pkgFromList.priceNum, { priceUsd: pkgFromList.precioUsd })
     }
     const basePrice = selectedPkg.priceNum || 24790
 
@@ -276,7 +278,10 @@ export default function StepLibre({
                         <div>
                             {/* Paso 1: Elige tu Pase de Viaje */}
                             <div style={{ marginBottom: 32 }}>
-                                <div className="step3-section-title">🎋 1. Elige tu Pase de Viaje</div>
+                                <div className="rxa-fx-section-bar">
+                                    <div className="step3-section-title">🎋 1. Elige tu Pase de Viaje</div>
+                                    <CurrencySwitcher variant="inline" />
+                                </div>
                                 <div className="libre-duration-grid">
                                     {packages.slice(0, 4).map((pkg, i) => (
                                         <div
@@ -291,8 +296,8 @@ export default function StepLibre({
                                             <span className="libre-duration-pass-name">{pkg.name || passNames[i]}</span>
                                             <div className="libre-duration-days">{pkg.daysNum || pkg.days.split(' ')[0]} días</div>
                                             <div className="libre-duration-nights">{pkg.nightsNum ? `${pkg.nightsNum} noches` : pkg.days.split(' ').slice(1).join(' ')}</div>
-                                            <div className="libre-duration-price">{pkg.price}</div>
-                                            <span className="libre-duration-per">MXN / persona</span>
+                                            <div className="libre-duration-price">{formatCurrencyPrice(pkg.priceNum, { priceUsd: pkg.precioUsd })}</div>
+                                            <span className="libre-duration-per">{currency} / persona</span>
                                         </div>
                                     ))}
                                 </div>
@@ -334,7 +339,7 @@ export default function StepLibre({
                                         <div style={{ fontSize: '1.5rem', fontWeight: 900, color: '#fff' }}>
                                             {selectedPkg.price}
                                         </div>
-                                        <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>MXN / persona</span>
+                                        <span style={{ fontSize: '0.75rem', opacity: 0.9 }}>{currency} / persona</span>
                                     </div>
                                 </div>
                             </div>
@@ -446,7 +451,7 @@ export default function StepLibre({
                                                     {passNames[i]} ({pkg.days})
                                                 </div>
                                                 <div style={{ fontSize: '0.85rem', color: '#2b8a3e', fontWeight: '700', marginTop: '3px' }}>
-                                                    ✨ +{(i - selectedDuration) * 2} tours adicionales (Hasta {limitVal} tours) · {pkg.price} MXN
+                                                    ✨ +{(i - selectedDuration) * 2} tours adicionales (Hasta {limitVal} tours) · {formatCurrencyPrice(pkg.priceNum, { priceUsd: pkg.precioUsd, showCode: true })}
                                                 </div>
                                             </div>
                                             <button

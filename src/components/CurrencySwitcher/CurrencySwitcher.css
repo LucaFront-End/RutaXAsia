@@ -1,0 +1,231 @@
+/* ===== Live Currency Switcher (MXN <-> USD) & Banxico Rate Badge ===== */
+
+.rxa-fx-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: rxaFxPulse 2.2s infinite;
+    flex-shrink: 0;
+}
+
+@keyframes rxaFxPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+.rxa-fx-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    gap: 2px;
+}
+
+.rxa-fx-pill--dark {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rxa-fx-pill--light {
+    background: rgba(12, 14, 22, 0.05);
+    border: 1px solid rgba(12, 14, 22, 0.09);
+}
+
+.rxa-fx-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.rxa-fx-pill--dark .rxa-fx-btn {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.rxa-fx-pill--dark .rxa-fx-btn:hover:not(.is-active) {
+    color: #ffffff;
+}
+
+.rxa-fx-pill--dark .rxa-fx-btn.is-active {
+    background: #ffffff;
+    color: #0d1117;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.rxa-fx-pill--light .rxa-fx-btn {
+    color: rgba(12, 14, 22, 0.58);
+}
+
+.rxa-fx-pill--light .rxa-fx-btn:hover:not(.is-active) {
+    color: #0c0e16;
+}
+
+.rxa-fx-pill--light .rxa-fx-btn.is-active {
+    background: #0d1117;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(13, 17, 23, 0.22);
+}
+
+/* Navbar variant */
+.rxa-fx-navbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 4px 3px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    flex-shrink: 0;
+}
+
+.rxa-fx-navbar-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.75);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.rxa-fx-rate-prefix {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.rxa-fx-rate-num {
+    color: #ffffff;
+    font-weight: 800;
+}
+
+.rxa-fx-navbar .rxa-fx-pill--dark {
+    background: rgba(0, 0, 0, 0.28);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.rxa-fx-navbar .rxa-fx-btn {
+    padding: 5px 9px;
+    font-size: 0.7rem;
+}
+
+@media (max-width: 1220px) {
+    .rxa-fx-rate-prefix {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .rxa-fx-navbar {
+        padding: 2px;
+        gap: 0;
+        border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .rxa-fx-navbar-rate {
+        display: none;
+    }
+
+    .rxa-fx-navbar .rxa-fx-btn {
+        padding: 5px 7px;
+        font-size: 0.66rem;
+    }
+}
+
+/* Mobile drawer card variant */
+.rxa-fx-drawer-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: min(340px, 88vw);
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.rxa-fx-drawer-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 3px;
+}
+
+.rxa-fx-drawer-eyebrow {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.rxa-fx-drawer-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.86);
+    font-variant-numeric: tabular-nums;
+}
+
+.rxa-fx-drawer-rate strong {
+    color: #ffffff;
+}
+
+/* Inline section variant */
+.rxa-fx-inline {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 5px 6px 5px 13px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(12, 14, 22, 0.1);
+    box-shadow: 0 6px 20px rgba(12, 14, 22, 0.06);
+}
+
+.rxa-fx-inline-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.76rem;
+    color: rgba(12, 14, 22, 0.68);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.rxa-fx-inline-label strong {
+    color: #0d1117;
+    font-weight: 800;
+}
+
+.rxa-fx-section-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.rxa-fx-section-bar .step3-section-title {
+    margin-bottom: 0;
+}

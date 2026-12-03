@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useTripSearch } from '../../context/TripContext'
 import { checkTourDateRestrictions } from '../../utils/seasonDates'
+import { trackInitiateCheckout, trackLead } from '../../lib/metaPixel'
 import './StepStyles.css'
 
 /**
@@ -35,7 +36,12 @@ export default function CheckoutModal({
 }) {
     if (!isOpen) return null
 
-    const { tripSearch } = useTripSearch() || {}
+    const {
+        tripSearch,
+        currency,
+        effectiveRate,
+        formatPrice: formatContextPrice,
+    } = useTripSearch() || {}
     const isToursSueltos = estilo === 'Tours Sueltos'
 
     // Step state: 1, 2, 3, 4
@@ -82,6 +88,13 @@ export default function CheckoutModal({
             } else if (selectedTours.length > 0 && selectedTours[0]?.quantity) {
                 setAdultsCount(selectedTours[0].quantity)
             }
+            trackInitiateCheckout({
+                contentName: isToursSueltos
+                    ? 'Tours Individuales RutaXAsia'
+                    : `${season?.name || 'Japón'} · ${estilo || 'Reserva'}`,
+                totalMXN: totalPrice || 0,
+                numItems: totalTravelers,
+            })
         }
     }, [isOpen, pendingTour, isToursSueltos, selectedTours.length])
 
@@ -368,6 +381,13 @@ export default function CheckoutModal({
             .join(' | ')
 
         const currentTipoPago = isToursSueltos ? 'tours_total' : packagePaymentMode
+        trackLead({
+            contentName: isToursSueltos
+                ? 'Tours Individuales RutaXAsia'
+                : `${season?.name || 'Japón'} · ${estilo || 'Reserva'}`,
+            totalMXN: paymentAmount || effectiveTotalPrice || 0,
+            source: currentTipoPago,
+        })
 
         try {
             const response = await fetch('/api/wix-checkout', {
@@ -1029,6 +1049,14 @@ export default function CheckoutModal({
                                                 {formatPrice(paymentAmount)} MXN
                                             </span>
                                         </div>
+                                        {currency === 'USD' && effectiveRate > 0 && typeof formatContextPrice === 'function' && (
+                                            <div className="jtb-checkout-summary-row" style={{ fontSize: '0.76rem', color: '#475569', marginTop: '4px' }}>
+                                                <span>Equivalente aproximado en USD (TC ${effectiveRate.toFixed(2)} MXN):</span>
+                                                <strong style={{ color: '#0f172a' }}>
+                                                    ~{formatContextPrice(paymentAmount, { showCode: true })} · Cargo procesado en MXN
+                                                </strong>
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Information Banner */}

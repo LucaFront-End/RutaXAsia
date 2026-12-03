@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { WHATSAPP_BASE } from '../../data/japonData'
+import { useTripSearch } from '../../context/TripContext'
 import './StepStyles.css'
 
 export default function FloatingTicket({
@@ -25,6 +26,12 @@ export default function FloatingTicket({
     onRemoveTour,
 }) {
     const [isIncludesCollapsed, setIsIncludesCollapsed] = useState(false)
+    const {
+        currency,
+        effectiveRate,
+        formatPrice: formatCurrencyPrice,
+        formatPriceText,
+    } = useTripSearch()
 
     const adults = selectorData?.adults || 1
     const children = selectorData?.children || 0
@@ -47,7 +54,38 @@ export default function FloatingTicket({
         ? ((basePrice * passengersCount) + effectiveExtraTotal)
         : (pricePerPerson * passengersCount)
 
-    const formatPrice = (n) => `$${Number(n || 0).toLocaleString('es-MX')}`
+    const hasExactPkgUsd =
+        currency === 'USD' &&
+        !isToursSueltos &&
+        typeof selectedPkg?.precioUsd === 'number' &&
+        selectedPkg.precioUsd > 0
+
+    const perPersonUsdExact = hasExactPkgUsd
+        ? selectedPkg.precioUsd + (effectiveExtraTotal / effectiveRate)
+        : undefined
+    const totalUsdExact = hasExactPkgUsd
+        ? perPersonUsdExact * passengersCount
+        : undefined
+
+    const basePriceDisplay = formatCurrencyPrice(basePrice, {
+        priceUsd: selectedPkg?.precioUsd,
+        showCode: true,
+    })
+    const perPersonDisplay = formatCurrencyPrice(pricePerPerson, {
+        priceUsd: perPersonUsdExact,
+        showCode: true,
+    })
+    const totalNumDisplay = formatCurrencyPrice(totalPrice, {
+        priceUsd: totalUsdExact,
+    })
+    const totalWithCodeDisplay = formatCurrencyPrice(totalPrice, {
+        priceUsd: totalUsdExact,
+        showCode: true,
+    })
+    const displayAnticipoText = formatPriceText(anticipoText)
+    const displayAnticipoBadge = formatPriceText(anticipoDisplay)
+
+    const formatPrice = (n) => formatCurrencyPrice(n)
 
     const datesText = useMemo(() => {
         if (tourDate) return tourDate
@@ -73,8 +111,8 @@ export default function FloatingTicket({
         (includedExps.length ? ` | Incluidas (${freeExpLimit ? `${freeExpLimit} gratis` : 'todas'}): ${includedExps.join(', ')}` : '') +
         (addedItems.length ? ` | Experiencias agregadas: ${addedItems.map(e => e.name).join(', ')}` : '') +
         (selectedComps.length ? ` | Extras: ${selectedComps.join(', ')}` : '') +
-        (anticipoText ? ` | ${anticipoText}` : '') +
-        ` | Total: ${formatPrice(totalPrice)} MXN`
+        (displayAnticipoText ? ` | ${displayAnticipoText}` : '') +
+        ` | Total: ${totalWithCodeDisplay}`
 
     return (
         <div className="libre-calculator sticky-ticket-container" style={{ '--jtb-primary': season?.colors?.primary || '#e91e63' }}>
@@ -98,9 +136,9 @@ export default function FloatingTicket({
                             <span>👥</span> <span>{passengersText}</span>
                         </div>
                     )}
-                    {anticipoText && (
+                    {displayAnticipoText && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-primary, #e11d48)', fontWeight: '750', marginTop: '4px' }}>
-                            <span>💳</span> <span>{anticipoText}</span>
+                            <span>💳</span> <span>{displayAnticipoText}</span>
                         </div>
                     )}
                 </div>
@@ -119,7 +157,7 @@ export default function FloatingTicket({
                         <span className="libre-calc-item-title">
                             {selectedPkg.name ? (selectedPkg.name.startsWith('Pase') || estilo === 'Reserva' ? selectedPkg.name : `Plan ${selectedPkg.name}`) : 'Pase Seleccionado'}
                         </span>
-                        <span className="libre-calc-item-price">{formatPrice(basePrice)} MXN</span>
+                        <span className="libre-calc-item-price">{basePriceDisplay}</span>
                     </div>
                 )}
 
@@ -217,7 +255,7 @@ export default function FloatingTicket({
                                         {item.name}
                                     </span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                                        <span className="libre-calc-item-price" style={{ fontSize: '0.88rem', fontWeight: 800 }}>{formatPrice(itemTotalPrice)} MXN</span>
+                                        <span className="libre-calc-item-price" style={{ fontSize: '0.88rem', fontWeight: 800 }}>{formatPrice(itemTotalPrice)} {currency}</span>
                                         {onRemoveTour && (
                                             <button
                                                 type="button"
@@ -266,7 +304,7 @@ export default function FloatingTicket({
                     <div className="libre-calc-subtotal-row">
                         <div className="libre-calc-subtotal-info">
                             <span style={{ color: '#666' }}>Subtotal por persona: </span>
-                            <strong>{formatPrice(pricePerPerson)} MXN</strong>
+                            <strong>{perPersonDisplay}</strong>
                         </div>
                         {passengersCount > 1 && (
                             <div className="libre-calc-passengers-badge">
@@ -278,16 +316,16 @@ export default function FloatingTicket({
 
                 {/* Total */}
                 <div className="libre-calc-total-box">
-                    <span className="libre-calc-total-label">{anticipoText ? 'PRECIO TOTAL' : 'TOTAL ESTIMADO'}</span>
+                    <span className="libre-calc-total-label">{displayAnticipoText ? 'PRECIO TOTAL' : 'TOTAL ESTIMADO'}</span>
                     <div className="libre-calc-total-amount">
                         <span className="libre-calc-total-num">
-                            {totalPrice > 0 ? formatPrice(totalPrice) : 'Cotizar'}
+                            {totalPrice > 0 ? totalNumDisplay : 'Cotizar'}
                         </span>
-                        {totalPrice > 0 && <span className="libre-calc-total-currency">MXN</span>}
+                        {totalPrice > 0 && <span className="libre-calc-total-currency">{currency}</span>}
                     </div>
-                    {anticipoText && (
+                    {displayAnticipoText && (
                         <div style={{ fontSize: '0.78rem', color: 'var(--color-primary, #e11d48)', fontWeight: '750', marginTop: '4px', textAlign: 'right' }}>
-                            {anticipoText}
+                            {displayAnticipoText}
                         </div>
                     )}
                 </div>
@@ -315,7 +353,7 @@ export default function FloatingTicket({
                             className="libre-calc-checkout-btn"
                             onClick={onOpenCheckout}
                         >
-                            {customReserveBtnText || (anticipoDisplay ? `💳 Apartar con Anticipo: ${anticipoDisplay}` : '💳 Apartar / Reservar en Línea')}
+                            {formatPriceText(customReserveBtnText) || (displayAnticipoBadge ? `💳 Apartar con Anticipo: ${displayAnticipoBadge}` : '💳 Apartar / Reservar en Línea')}
                         </button>
                     )}
                     <a
@@ -324,7 +362,7 @@ export default function FloatingTicket({
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        {customWhatsAppBtnText || (anticipoDisplay ? `💬 Reservar con Anticipo: ${anticipoDisplay}` : '💬 Cotizar por WhatsApp')}
+                        {formatPriceText(customWhatsAppBtnText) || (displayAnticipoBadge ? `💬 Reservar con Anticipo: ${displayAnticipoBadge}` : '💬 Cotizar por WhatsApp')}
                     </a>
                     {onOpenDownloadPdf && (
                         <button
@@ -348,11 +386,11 @@ export default function FloatingTicket({
                     </span>
                     <div className="jtb-mobile-bar-price-row">
                         <span className="jtb-mobile-bar-price">
-                            {totalPrice > 0 ? `${formatPrice(totalPrice)} MXN` : 'Cotizar'}
+                            {totalPrice > 0 ? totalWithCodeDisplay : 'Cotizar'}
                         </span>
-                        {anticipoDisplay && (
+                        {displayAnticipoBadge && (
                             <span className="jtb-mobile-bar-anticipo">
-                                (Aparta con {anticipoDisplay})
+                                (Aparta con {displayAnticipoBadge})
                             </span>
                         )}
                     </div>

@@ -18,6 +18,7 @@ function WhatsAppIcon() {
 }
 
 import { useTripSearch } from '../context/TripContext'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import FloatingTicket from '../components/JaponTripBuilder/FloatingTicket'
 import CheckoutModal from '../components/JaponTripBuilder/CheckoutModal'
 import DownloadItineraryModal from '../components/DownloadItineraryModal/DownloadItineraryModal'
@@ -28,7 +29,7 @@ export default function TourDetail() {
     const { slug } = useParams()
     const cleanSlug = (slug || '').toLowerCase().trim().replace(/\/+$/, '')
     const tour = TOURS[cleanSlug] || TOURS[slug]
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, formatPriceText } = useTripSearch()
     const [lightbox, setLightbox] = useState(null)
     const [openFaq, setOpenFaq] = useState(null)
     const [showBar, setShowBar] = useState(false)
@@ -211,16 +212,17 @@ export default function TourDetail() {
                             📄 Descargar Itinerario PDF
                         </button>
                         {(effectiveTour.priceMXN || effectiveTour.price) && (
-                            <span className="td-price-alt">{effectiveTour.priceMXN || effectiveTour.price}</span>
+                            <span className="td-price-alt">{formatPriceText(effectiveTour.priceMXN || effectiveTour.price)}</span>
                         )}
+                        <CurrencySwitcher variant="inline" />
                         {!effectiveTour.groupLimit && effectiveTour.spotsLeft > 0 && effectiveTour.spotsLeft <= 6 && (
                             <span className="td-spots"><span className="td-spots-dot" />Solo {effectiveTour.spotsLeft} lugares</span>
                         )}
                     </div>
                     {(effectiveTour.priceSubtext || effectiveTour.anticipoText || effectiveTour.groupLimit) && !isSoldOut && (
                         <div className="td-hero-pricing-details">
-                            {effectiveTour.priceSubtext && <span className="td-pricing-tag">{effectiveTour.priceSubtext}</span>}
-                            {effectiveTour.anticipoText && <span className="td-pricing-tag">{effectiveTour.anticipoText}</span>}
+                            {effectiveTour.priceSubtext && <span className="td-pricing-tag">{formatPriceText(effectiveTour.priceSubtext)}</span>}
+                            {effectiveTour.anticipoText && <span className="td-pricing-tag">{formatPriceText(effectiveTour.anticipoText)}</span>}
                             {effectiveTour.groupLimit && <span className="td-pricing-tag td-pricing-tag--urgent">{effectiveTour.groupLimit}</span>}
                         </div>
                     )}
@@ -396,7 +398,7 @@ export default function TourDetail() {
                         >
                             📄 Itinerario PDF
                         </button>
-                        <span className="td-float-price">{effectiveTour.price}</span>
+                        <span className="td-float-price">{formatPriceText(effectiveTour.price)}</span>
                         <button
                             type="button"
                             className="td-float-btn"

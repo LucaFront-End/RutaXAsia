@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useParams, Link, Navigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import TOURS, { TOUR_ORDER } from '../data/tourData'
+import { useTripSearch } from '../context/TripContext'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 import FallingElements from '../components/FallingElements'
 import './pages.css'
 
@@ -108,6 +110,7 @@ const SEASON_DATA = {
 
 export default function TemporadaToursLanding() {
     const { temporada } = useParams()
+    const { formatPriceText } = useTripSearch()
     const rawTemp = (temporada || '').toLowerCase()
 
     // Normalize season alias to one of the 4 natural seasons
@@ -203,6 +206,9 @@ export default function TemporadaToursLanding() {
                                 ? `Salidas grupales programadas para la temporada de ${season.name}.`
                                 : `Actualmente no tenemos salidas grupales fijas para ${season.name}, pero puedes personalizar tu viaje a la carta:`}
                         </p>
+                        <div style={{ display: 'flex', justifyContent: 'center', marginTop: '14px' }}>
+                            <CurrencySwitcher variant="inline" />
+                        </div>
                     </div>
 
                     {seasonalTours.length > 0 ? (
@@ -233,7 +239,7 @@ export default function TemporadaToursLanding() {
                                         <div className="bp-card-details">
                                             <div className="bp-detail"><span className="bp-detail-label">FECHA</span><span className="bp-detail-value">{tour.date}</span></div>
                                             <div className="bp-detail"><span className="bp-detail-label">DURACIÓN</span><span className="bp-detail-value">{tour.duration}</span></div>
-                                            <div className="bp-detail"><span className="bp-detail-label">PRECIO</span><span className="bp-detail-value">{tour.price}</span></div>
+                                            <div className="bp-detail"><span className="bp-detail-label">PRECIO</span><span className="bp-detail-value">{formatPriceText(tour.price)}</span></div>
                                         </div>
                                         <div className="bp-card-actions">
                                             {!tour.soldOut ? (

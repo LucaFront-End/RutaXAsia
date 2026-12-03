@@ -15,6 +15,7 @@ import {
 import TOURS from '../data/tourData'
 import { fetchPreciosCategoriasDias, fetchTourIndividuales, fetchItinerariosCompletos } from '../lib/wixClient'
 import { useTripSearch } from '../context/TripContext'
+import CurrencySwitcher from '../components/CurrencySwitcher/CurrencySwitcher'
 
 import '../components/JaponTripBuilder/StepStyles.css'
 import '../components/JaponTripBuilder/JaponTripBuilder.css'
@@ -34,7 +35,7 @@ function WhatsAppIcon() {
 export default function TourDetailSakuraV2() {
     const tour = TOURS['sakura-2027']
     const season = TEMPORADAS.sakura
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, currency, formatPrice: formatCurrencyPrice } = useTripSearch()
 
     // Page interaction states
     const [lightbox, setLightbox] = useState(null)
@@ -90,6 +91,7 @@ export default function TourDetailSakuraV2() {
                             days: p.diasYNochesCompletos || (isGrandTour ? '14 días 12 noches' : '12 días 10 noches'),
                             daysNum: isGrandTour ? 14 : 12,
                             priceNum: p.precioNum || (isGrandTour ? 72290 : 67490),
+                            precioUsd: p.precioUsd || null,
                             priceText: p.precioText,
                             freeTours: p.tourGratisQueIncluira || (isGrandTour ? 2 : 1),
                             limiteDeTours: p.limiteDeTours || (isGrandTour ? 12 : 10),
@@ -267,7 +269,7 @@ export default function TourDetailSakuraV2() {
                         >
                             📄 Descargar Itinerario PDF
                         </button>
-                        <span className="td-price-alt">{formatPrice(basePrice)} MXN</span>
+                        <span className="td-price-alt">{formatCurrencyPrice(basePrice, { priceUsd: activePass?.precioUsd, showCode: true })}</span>
                     </div>
                     {tour.priceSubtext && (
                         <div className="td-hero-pricing-details">
@@ -360,7 +362,10 @@ export default function TourDetailSakuraV2() {
 
                     {/* Selector de Pases (Explorador 12d vs Grand Tour 14d) */}
                     <div style={{ margin: '40px 0 30px' }}>
-                        <div className="step3-section-title">🎋 Elige la modalidad de tu Viaje Sakura Completo</div>
+                        <div className="rxa-fx-section-bar">
+                            <div className="step3-section-title">🎋 Elige la modalidad de tu Viaje Sakura Completo</div>
+                            <CurrencySwitcher variant="inline" />
+                        </div>
                         <div className="libre-duration-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
                             {packages.map((pkg, i) => {
                                 const isSelected = selectedPassIndex === i
@@ -386,8 +391,8 @@ export default function TourDetailSakuraV2() {
                                         <span className="libre-duration-pass-name" style={{ fontSize: '1.25rem', color: '#e91e63' }}>{pkg.name}</span>
                                         <div className="libre-duration-days">{pkg.days.split(' ')[0]} días</div>
                                         <div className="libre-duration-nights">{pkg.days.split(' ').slice(1).join(' ')}</div>
-                                        <div className="libre-duration-price">{pkg.priceText || formatPrice(pkg.priceNum)}</div>
-                                        <span className="libre-duration-per">MXN / persona</span>
+                                        <div className="libre-duration-price">{formatCurrencyPrice(pkg.priceNum, { priceUsd: pkg.precioUsd })}</div>
+                                        <span className="libre-duration-per">{currency} / persona</span>
                                     </div>
                                 )
                             })}
@@ -480,7 +485,7 @@ export default function TourDetailSakuraV2() {
                                 style={{ padding: '14px 28px', fontSize: '1rem', borderRadius: '100px', fontWeight: '800', cursor: 'pointer' }}
                                 onClick={() => setIsTicketModalOpen(true)}
                             >
-                                🎟️ Ver Desglose y Reservar ({formatPrice(totalPrice)} MXN)
+                                🎟️ Ver Desglose y Reservar ({formatCurrencyPrice(totalPrice, { showCode: true })})
                             </button>
                             <button
                                 type="button"
@@ -557,7 +562,7 @@ export default function TourDetailSakuraV2() {
                         >
                             📄 Itinerario PDF
                         </button>
-                        <span className="td-float-price">{formatPrice(basePrice + extraTotal)} MXN</span>
+                        <span className="td-float-price">{formatCurrencyPrice(basePrice + extraTotal, { showCode: true })}</span>
                         <button
                             type="button"
                             className="td-float-btn"
@@ -593,7 +598,7 @@ export default function TourDetailSakuraV2() {
                                 estilo="Completo"
                                 selectorData={selectorData}
                                 tourDate={cmsDatesText.replace(' (Salida Grupal)', '')}
-                                selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice }}
+                                selectedPkg={{ name: activePass.name, days: activePass.days, priceNum: basePrice, precioUsd: activePass?.precioUsd || null }}
                                 includedExps={includedExpsList}
                                 addedItems={extraItems}
                                 selectedComps={selectedComps}
@@ -670,9 +675,9 @@ export default function TourDetailSakuraV2() {
                                         <div className="jtb-tokyo-card-footer">
                                             <div className="jtb-tokyo-card-price-wrap">
                                                 <span className="jtb-tokyo-card-price">
-                                                    {t.priceText || (t.priceNum ? `$${t.priceNum.toLocaleString('es-MX')}` : '$1,850')}
+                                                    {formatCurrencyPrice(t.priceNum || 1850)}
                                                 </span>
-                                                <span className="jtb-tokyo-card-currency">MXN</span>
+                                                <span className="jtb-tokyo-card-currency">{currency}</span>
                                             </div>
                                             <button
                                                 type="button"
