@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { fetchPreciosCategoriasDias } from '../lib/wixClient'
+import { fetchPreciosCategoriasDiasWithMeta } from '../lib/wixClient'
 import { syncSeasonsWithCms, SEASONS_INFO } from '../utils/seasonDates'
 
 const TripContext = createContext()
@@ -34,14 +34,19 @@ export function TripProvider({ children }) {
     })
 
     const [cmsPrices, setCmsPrices] = useState([])
+    const [exchangeRate, setExchangeRate] = useState(null)
     const [seasonsInfo, setSeasonsInfo] = useState(SEASONS_INFO)
 
     // Synchronize seasons and pricing dynamically with Wix CMS PreciosporCategoriasydias
     useEffect(() => {
         let isMounted = true
-        fetchPreciosCategoriasDias()
-            .then(prices => {
-                if (isMounted && Array.isArray(prices) && prices.length > 0) {
+        fetchPreciosCategoriasDiasWithMeta()
+            .then(({ prices, exchangeRate: fx }) => {
+                if (!isMounted) return
+                if (fx) {
+                    setExchangeRate(fx)
+                }
+                if (Array.isArray(prices) && prices.length > 0) {
                     setCmsPrices(prices)
                     const updated = syncSeasonsWithCms(prices)
                     setSeasonsInfo({ ...updated })
@@ -67,7 +72,7 @@ export function TripProvider({ children }) {
     }
 
     return (
-        <TripContext.Provider value={{ tripSearch, updateTripSearch, cmsPrices, seasonsInfo }}>
+        <TripContext.Provider value={{ tripSearch, updateTripSearch, cmsPrices, exchangeRate, seasonsInfo }}>
             {children}
         </TripContext.Provider>
     )

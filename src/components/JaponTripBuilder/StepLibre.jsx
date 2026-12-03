@@ -30,7 +30,7 @@ export default function StepLibre({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
     const [selectedDuration, setSelectedDuration] = useState(0)
     const [addedExperiences, setAddedExperiences] = useState([])
     const [selectedComps, setSelectedComps] = useState([])
@@ -45,7 +45,9 @@ export default function StepLibre({
         let isMounted = true
         async function loadCmsPrices() {
             try {
-                const allPrices = await fetchPreciosCategoriasDias()
+                const allPrices = Array.isArray(cmsPrices) && cmsPrices.length > 0
+                    ? cmsPrices
+                    : await fetchPreciosCategoriasDias()
                 const sName = (season?.name || '').toLowerCase()
                 const tKey = (temporadaKey || '').toLowerCase()
 
@@ -77,8 +79,9 @@ export default function StepLibre({
                             days: p.diasYNochesCompletos || `${daysNum} días ${nightsNum} noches`,
                             daysNum: daysNum,
                             nightsNum: nightsNum,
-                            price: p.precioText || `$${(p.precioNum || 0).toLocaleString('es-MX')} MXN`,
+                            price: p.precioText || `$${(p.precioNum || 0).toLocaleString('es-MX')}`,
                             priceNum: p.precioNum,
+                            precioUsd: p.precioUsd || null,
                             limiteDeTours: p.limiteDeTours || 6
                         }
                     })
@@ -93,7 +96,7 @@ export default function StepLibre({
         }
         loadCmsPrices()
         return () => { isMounted = false }
-    }, [season?.name, temporadaKey])
+    }, [season?.name, temporadaKey, cmsPrices])
 
     // Preload & Preselect any tours tagged for Libre dynamically from Wix CMS
     useEffect(() => {

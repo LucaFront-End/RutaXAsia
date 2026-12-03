@@ -33,7 +33,7 @@ export default function StepAcompanado({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
     const hero = EXP_HEROES.acompanado
 
     const [selectedPassIndex, setSelectedPassIndex] = useState(0) // 0: Explorador, 1: Grand Tour
@@ -51,7 +51,9 @@ export default function StepAcompanado({
         let isMounted = true
         async function loadCmsPrices() {
             try {
-                const allPrices = await fetchPreciosCategoriasDias()
+                const allPrices = Array.isArray(cmsPrices) && cmsPrices.length > 0
+                    ? cmsPrices
+                    : await fetchPreciosCategoriasDias()
                 const sName = (season?.name || '').toLowerCase()
                 const tKey = (temporadaKey || '').toLowerCase()
 
@@ -101,7 +103,7 @@ export default function StepAcompanado({
         }
         loadCmsPrices()
         return () => { isMounted = false }
-    }, [season?.name, temporadaKey])
+    }, [season?.name, temporadaKey, cmsPrices])
 
     // Load CMS Day-by-Day Itineraries
     useEffect(() => {
@@ -139,8 +141,8 @@ export default function StepAcompanado({
     const [pendingTour, setPendingTour] = useState(null)
 
     const defaultPackages = [
-        { name: 'PASE EXPLORADOR', days: '12 días 10 noches', daysNum: 12, priceNum: 67490, priceText: '$67,490.00 MXN', freeTours: 1, limiteDeTours: 10 },
-        { name: 'PASE GRAND TOUR', days: '14 días 12 noches', daysNum: 14, priceNum: 72290, priceText: '$72,290.00 MXN', freeTours: 2, limiteDeTours: 12 },
+        { name: 'PASE EXPLORADOR', days: '12 días 10 noches', daysNum: 12, priceNum: 67490, priceText: '$67,490', freeTours: 1, limiteDeTours: 10 },
+        { name: 'PASE GRAND TOUR', days: '14 días 12 noches', daysNum: 14, priceNum: 72290, priceText: '$72,290', freeTours: 2, limiteDeTours: 12 },
     ]
 
     const packages = cmsPackages.length > 0 ? cmsPackages : defaultPackages

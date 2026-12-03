@@ -1,5 +1,6 @@
 import { createClient, ApiKeyStrategy } from '@wix/sdk'
 import { items } from '@wix/data'
+import { fetchBanxicoExchangeRate, mapCmsPrecioItem } from '../utils/banxicoFx'
 
 const wixClient = createClient({
     modules: { items },
@@ -324,49 +325,91 @@ export async function fetchTourIndividuales() {
     }
 }
 
+const PRICES_CACHE_TTL_MS = 5 * 60 * 1000
+let cachedPricesResult = null
+let cachedPricesExpiresAt = 0
+let inflightPricesPromise = null
+
+/**
+ * Fetch all PreciosporCategoriasydias along with Banxico exchange rate metadata
+ * from /api/precios-categorias-dias (with direct Wix SDK + Banxico fallback).
+ */
+export async function fetchPreciosCategoriasDiasWithMeta() {
+    if (cachedPricesResult && Date.now() < cachedPricesExpiresAt) {
+        return cachedPricesResult
+    }
+    if (inflightPricesPromise) {
+        return inflightPricesPromise
+    }
+
+    inflightPricesPromise = (async () => {
+        try {
+            try {
+                const res = await fetch('/api/precios-categorias-dias', { cache: 'no-store' })
+                if (res.ok) {
+                    const data = await res.json()
+                    if (data && Array.isArray(data.prices) && data.prices.length > 0) {
+                        const result = {
+                            prices: data.prices,
+                            exchangeRate: data.exchangeRate || null,
+                            cmsUsdItemsCount: data.cmsUsdItemsCount ?? data.prices.filter(p => p.precioUsd > 0).length,
+                        }
+                        cachedPricesResult = result
+                        cachedPricesExpiresAt = Date.now() + PRICES_CACHE_TTL_MS
+                        return result
+                    }
+                }
+            } catch (e) {
+                // Fall back to direct Wix SDK + Banxico FX
+            }
+
+            try {
+                const queryCmsItems = async () => {
+                    let allItems = []
+                    let result = await wixClient.items.query('PreciosporCategoriasydias').limit(100).find()
+                    allItems.push(...(result.items || []))
+                    while (result.hasNext && result.hasNext()) {
+                        result = await result.next()
+                        allItems.push(...(result.items || []))
+                    }
+                    return allItems
+                }
+
+                const [allItems, exchangeRate] = await Promise.all([
+                    queryCmsItems(),
+                    fetchBanxicoExchangeRate(),
+                ])
+
+                const publishedItems = allItems.filter(it => it?._publishStatus !== 'DRAFT')
+                const prices = publishedItems.map(it => mapCmsPrecioItem(it, exchangeRate))
+                const result = {
+                    prices,
+                    exchangeRate,
+                    cmsUsdItemsCount: prices.filter(p => p.precioUsd > 0).length,
+                }
+                if (prices.length > 0) {
+                    cachedPricesResult = result
+                    cachedPricesExpiresAt = Date.now() + PRICES_CACHE_TTL_MS
+                }
+                return result
+            } catch (error) {
+                console.error('[PreciosCategoriasDias] Error fetching prices:', error.message)
+                return { prices: [], exchangeRate: null, cmsUsdItemsCount: 0 }
+            }
+        } finally {
+            inflightPricesPromise = null
+        }
+    })()
+
+    return inflightPricesPromise
+}
+
 /**
  * Fetch all PreciosporCategoriasydias from Wix CMS via /api/precios-categorias-dias (with direct SDK fallback)
  */
 export async function fetchPreciosCategoriasDias() {
-    try {
-        const res = await fetch('/api/precios-categorias-dias')
-        if (res.ok) {
-            const data = await res.json()
-            if (data && Array.isArray(data.prices) && data.prices.length > 0) {
-                return data.prices
-            }
-        }
-    } catch (e) {
-        // Fall back
-    }
-
-    try {
-        let allItems = []
-        let result = await wixClient.items.query('PreciosporCategoriasydias').limit(50).find()
-        allItems.push(...(result.items || []))
-        while (result.hasNext && result.hasNext()) {
-            result = await result.next()
-            allItems.push(...(result.items || []))
-        }
-        return allItems.map(it => ({
-            id: it._id,
-            categoria: it.title || it.categoria || '',
-            temporada: it.temporada || '',
-            dias: it.dias || '',
-            noches: it.noches || '',
-            diasYNochesCompletos: it.diasYNochesCompletos || '',
-            precioText: it.precio || '',
-            precioNum: parsePrice(it.precio),
-            tourGratisQueIncluira: it.tourGratisQueIncluira ? parseInt(String(it.tourGratisQueIncluira).replace(/\D/g, ''), 10) : 0,
-            limiteDeTours: it.limiteDeTours ? parseInt(String(it.limiteDeTours).replace(/\D/g, ''), 10) : 0,
-            tituloComercial: it.tituloComercial || '',
-            fechasDeInicio: it.fechasDeInicio || '',
-            fechaEntre: it.fechaEntre || '',
-        }))
-    } catch (error) {
-        console.error('[PreciosCategoriasDias] Error fetching prices:', error.message)
-        return []
-    }
+    const result = await fetchPreciosCategoriasDiasWithMeta()
+    return result.prices
 }
 
 /**

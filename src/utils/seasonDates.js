@@ -176,9 +176,10 @@ export function syncSeasonsWithCms(pricesList) {
             let effectiveStart = startParsed
             let effectiveEnd = endParsed
 
-            // Kamakura safeguard: cannot start before 2026-10-16
-            if (tempKey === 'kamakura' && startParsed.iso < '2026-10-16') {
+            // Kamakura safeguard: 16 Oct 2026 to 15 Mar 2027
+            if (tempKey === 'kamakura') {
                 effectiveStart = { year: 2026, month: 10, day: 16, iso: '2026-10-16' }
+                effectiveEnd = { year: 2027, month: 3, day: 15, iso: '2027-03-15' }
             }
 
             // Sakura safeguard: 18 Mar to 15 Abr

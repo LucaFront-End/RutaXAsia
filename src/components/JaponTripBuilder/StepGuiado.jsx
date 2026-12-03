@@ -30,7 +30,7 @@ export default function StepGuiado({
     activeSubSeason,
     onSelectSubSeason,
 }) {
-    const { tripSearch: selectorData, updateTripSearch: setSelectorData } = useTripSearch()
+    const { tripSearch: selectorData, updateTripSearch: setSelectorData, cmsPrices } = useTripSearch()
     const [selectedDuration, setSelectedDuration] = useState(0) // 0: Express, 1: Clásico, 2: Explorador, 3: Grand Tour
     const [selectedExps, setSelectedExps] = useState([])
     const [selectedComps, setSelectedComps] = useState([])
@@ -41,7 +41,9 @@ export default function StepGuiado({
         let isMounted = true
         async function loadCmsPrices() {
             try {
-                const allPrices = await fetchPreciosCategoriasDias()
+                const allPrices = Array.isArray(cmsPrices) && cmsPrices.length > 0
+                    ? cmsPrices
+                    : await fetchPreciosCategoriasDias()
                 const sName = (season?.name || '').toLowerCase()
                 const tKey = (temporadaKey || '').toLowerCase()
 
@@ -74,8 +76,9 @@ export default function StepGuiado({
                             days: p.diasYNochesCompletos || `${daysNum} días ${nightsNum} noches`,
                             daysNum: daysNum,
                             nightsNum: nightsNum,
-                            price: p.precioText || `$${(p.precioNum || 0).toLocaleString('es-MX')} MXN`,
+                            price: p.precioText || `$${(p.precioNum || 0).toLocaleString('es-MX')}`,
                             priceNum: p.precioNum,
+                            precioUsd: p.precioUsd || null,
                             freeTours: p.tourGratisQueIncluira || (daysNum === 14 ? 8 : 6),
                             limiteDeTours: p.limiteDeTours || (daysNum === 8 ? 6 : daysNum === 10 ? 8 : daysNum === 12 ? 10 : 12),
                         }
@@ -90,7 +93,7 @@ export default function StepGuiado({
         }
         loadCmsPrices()
         return () => { isMounted = false }
-    }, [season?.name, temporadaKey])
+    }, [season?.name, temporadaKey, cmsPrices])
 
     // Preload & Preselect all free tours tagged for Esencial immediately
     useEffect(() => {
@@ -122,10 +125,10 @@ export default function StepGuiado({
     }, [])
 
     const defaultPackages = [
-        { name: 'PASE EXPRESS', days: '8 días 6 noches', daysNum: 8, nightsNum: 6, priceNum: 43490, price: '$43,490.00 MXN', freeTours: 6, limiteDeTours: 6 },
-        { name: 'PASE CLÁSICO', days: '10 días 8 noches', daysNum: 10, nightsNum: 8, priceNum: 49490, price: '$49,490.00 MXN', freeTours: 6, limiteDeTours: 8 },
-        { name: 'PASE EXPLORADOR', days: '12 días 10 noches', daysNum: 12, nightsNum: 10, priceNum: 58490, price: '$58,490.00 MXN', freeTours: 6, limiteDeTours: 10 },
-        { name: 'PASE GRAND TOUR', days: '14 días 12 noches', daysNum: 14, nightsNum: 12, priceNum: 64790, price: '$64,790.00 MXN', freeTours: 8, limiteDeTours: 12 },
+        { name: 'PASE EXPRESS', days: '8 días 6 noches', daysNum: 8, nightsNum: 6, priceNum: 43490, price: '$43,490', freeTours: 6, limiteDeTours: 6 },
+        { name: 'PASE CLÁSICO', days: '10 días 8 noches', daysNum: 10, nightsNum: 8, priceNum: 49490, price: '$49,490', freeTours: 6, limiteDeTours: 8 },
+        { name: 'PASE EXPLORADOR', days: '12 días 10 noches', daysNum: 12, nightsNum: 10, priceNum: 58490, price: '$58,490', freeTours: 6, limiteDeTours: 10 },
+        { name: 'PASE GRAND TOUR', days: '14 días 12 noches', daysNum: 14, nightsNum: 12, priceNum: 64790, price: '$64,790', freeTours: 8, limiteDeTours: 12 },
     ]
 
     const packages = cmsPackages.length > 0 ? cmsPackages : defaultPackages
