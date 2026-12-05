@@ -1,11 +1,12 @@
 /**
- * banxicoFx.js — Shared dynamic USD -> MXN exchange rate resolution (Banxico + margin)
+ * banxicoFx.js — Shared dynamic USD -> MXN exchange rate resolution
+ * (Banxico FIX direct rate + RutaXAsia -$0.50 MXN preferential adjustment)
  * and Wix CMS PreciosporCategoriasydias item mapper.
  *
  * Compatible with both Node.js (API endpoints) and browser (Vite fallback).
  */
 
-export const DEFAULT_FX_MARGIN_MXN = 0.80
+export const DEFAULT_FX_MARGIN_MXN = -0.50
 
 const FX_CACHE_TTL_MS = 15 * 60 * 1000
 const fxCache = new Map()
@@ -67,11 +68,14 @@ function isValidMxnRate(rate) {
 
 /**
  * Fetches live USD -> MXN exchange rate from Banxico / DOF (with public FX fallbacks)
- * and adds the configured MXN margin (+0.80 MXN by default).
+ * and applies the RutaXAsia preferential adjustment (-$0.50 MXN by default).
  */
 export async function fetchBanxicoExchangeRate(options = {}) {
     const marginMxn =
-        typeof options?.marginMxn === 'number' && Number.isFinite(options.marginMxn) && options.marginMxn >= 0
+        typeof options?.marginMxn === 'number' &&
+        Number.isFinite(options.marginMxn) &&
+        options.marginMxn > -5 &&
+        options.marginMxn < 10
             ? options.marginMxn
             : DEFAULT_FX_MARGIN_MXN
 
@@ -83,7 +87,7 @@ export async function fetchBanxicoExchangeRate(options = {}) {
     const fetchedAt = new Date().toISOString()
     const buildInfo = (baseRate, source, date) => {
         const cleanBase = Number(baseRate.toFixed(4))
-        const effectiveRate = Number((cleanBase + marginMxn).toFixed(4))
+        const effectiveRate = Number(Math.max(10, cleanBase + marginMxn).toFixed(4))
         const info = {
             baseRate: cleanBase,
             marginMxn,

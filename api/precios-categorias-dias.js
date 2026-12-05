@@ -8,7 +8,7 @@ import {
 
 /**
  * GET /api/precios-categorias-dias — Fetch all package pricing by season, duration, and category from Wix CMS
- * and dynamically convert USD (`precioEnUsd`) prices to MXN using Banxico + MXN margin (+0.80 by default).
+ * and dynamically convert USD (`precioEnUsd`) prices to MXN using TC RUTAXASIA (Banxico - $0.50 MXN by default).
  */
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*')
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
         const rawMarginEnv = (process.env.FX_MARGIN_MXN || '').trim()
         const parsedMargin = rawMarginEnv !== '' ? Number(rawMarginEnv) : NaN
         const marginMxn =
-            Number.isFinite(parsedMargin) && parsedMargin >= 0
+            Number.isFinite(parsedMargin) && parsedMargin > -5 && parsedMargin < 10
                 ? parsedMargin
                 : DEFAULT_FX_MARGIN_MXN
 

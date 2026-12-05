@@ -1071,7 +1071,7 @@ export default function CheckoutModal({
                                         </div>
                                         {currency === 'USD' && effectiveRate > 0 && !hideCurrencySwitcher && (
                                             <div className="jtb-checkout-summary-row" style={{ fontSize: '0.76rem', color: '#475569', marginTop: '4px' }}>
-                                                <span>Equivalente procesado en pasarela Wix (TC ${effectiveRate.toFixed(2)}):</span>
+                                                <span>Equivalente procesado en pasarela Wix (TC RUTAXASIA ${effectiveRate.toFixed(2)}):</span>
                                                 <strong style={{ color: '#0f172a' }}>
                                                     {formatPrice(paymentAmount)} MXN
                                                 </strong>

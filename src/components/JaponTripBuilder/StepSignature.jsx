@@ -85,7 +85,7 @@ export default function StepSignature({
             {/* Diseñado para ti */}
             <section className="sig-section" id="configurador">
                 <div className="container">
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '16px' }}>
+                    <div className="rxa-fx-signature-row">
                         <CurrencySwitcher variant="hero-dark" />
                     </div>
                     <TripSelectorBar selectorData={selectorData} onChange={setSelectorData} season={season} temporadaKey={temporadaKey} onSeasonChange={onSeasonChange} experiencia="signature" />

@@ -5,8 +5,9 @@ import { syncSeasonsWithCms, SEASONS_INFO } from '../utils/seasonDates'
 const TripContext = createContext()
 
 const CURRENCY_STORAGE_KEY = 'rutaxasia_currency_v1'
-const FX_STORAGE_KEY = 'rutaxasia_fx_rate_v1'
-const FALLBACK_EFFECTIVE_RATE = 20.55
+const FX_STORAGE_KEY = 'rutaxasia_fx_rate_v2'
+const FALLBACK_BASE_RATE = 19.75
+const FALLBACK_EFFECTIVE_RATE = 19.25
 
 const DEFAULT_TRIP_SEARCH = {
     destino: 'japon',
@@ -209,6 +210,11 @@ export function TripProvider({ children }) {
         })
     }, [])
 
+    const banxicoRate =
+        exchangeRate?.baseRate && exchangeRate.baseRate > 0
+            ? exchangeRate.baseRate
+            : FALLBACK_BASE_RATE
+
     const effectiveRate =
         exchangeRate?.effectiveRate && exchangeRate.effectiveRate > 0
             ? exchangeRate.effectiveRate
@@ -235,6 +241,7 @@ export function TripProvider({ children }) {
                 setCurrency,
                 toggleCurrency,
                 exchangeRate,
+                banxicoRate,
                 effectiveRate,
                 formatPrice,
                 formatPriceText,

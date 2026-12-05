@@ -294,7 +294,12 @@ export default function StepLibre({
                                             fontWeight: 700,
                                             color: '#0f172a',
                                         }}>
-                                            🇺🇸 Tarifas en USD
+                                            <img
+                                                src="https://flagcdn.com/w40/us.png"
+                                                alt="USD"
+                                                style={{ width: '16px', height: '12px', borderRadius: '2px', objectFit: 'cover' }}
+                                            />
+                                            <span>Tarifas en USD</span>
                                         </span>
                                     ) : (
                                         <CurrencySwitcher variant="inline" />

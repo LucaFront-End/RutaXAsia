@@ -1,4 +1,4 @@
-/* ===== Live Currency Switcher (MXN <-> USD) & Banxico Rate Badge ===== */
+/* ===== Live Currency Switcher (MXN <-> USD) — TC Banxico + TC RUTAXASIA (-$0.50) ===== */
 
 .rxa-fx-live-dot {
     width: 7px;
@@ -22,6 +22,65 @@
     }
 }
 
+.rxa-fx-rates-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+}
+
+.rxa-fx-row-banxico {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 0.7rem;
+    line-height: 1.15;
+    color: rgba(12, 14, 22, 0.6);
+    font-weight: 600;
+}
+
+.rxa-fx-banxico-val {
+    font-weight: 700;
+    color: rgba(12, 14, 22, 0.78);
+}
+
+.rxa-fx-row-rxa {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: 0.76rem;
+    line-height: 1.2;
+}
+
+.rxa-fx-rxa-title {
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #059669;
+}
+
+.rxa-fx-rxa-val {
+    font-weight: 900;
+    color: #0f172a;
+}
+
+.rxa-fx-discount-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+}
+
 .rxa-fx-pill {
     display: inline-flex;
     align-items: center;
@@ -37,26 +96,38 @@
 }
 
 .rxa-fx-pill--light {
-    background: rgba(12, 14, 22, 0.05);
+    background: rgba(12, 14, 22, 0.055);
     border: 1px solid rgba(12, 14, 22, 0.09);
 }
 
 .rxa-fx-btn {
     border: none;
     background: transparent;
-    padding: 5px 10px;
+    padding: 6px 10px;
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     cursor: pointer;
     transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     line-height: 1;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.rxa-fx-flag {
+    width: 15px;
+    height: 11px;
+    border-radius: 2px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .rxa-fx-pill--dark .rxa-fx-btn {
-    color: rgba(255, 255, 255, 0.68);
+    color: rgba(255, 255, 255, 0.72);
 }
 
 .rxa-fx-pill--dark .rxa-fx-btn:hover:not(.is-active) {
@@ -70,7 +141,7 @@
 }
 
 .rxa-fx-pill--light .rxa-fx-btn {
-    color: rgba(12, 14, 22, 0.58);
+    color: rgba(12, 14, 22, 0.62);
 }
 
 .rxa-fx-pill--light .rxa-fx-btn:hover:not(.is-active) {
@@ -87,103 +158,100 @@
 .rxa-fx-inline {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 5px 6px 5px 13px;
-    border-radius: 999px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 8px 7px 14px;
+    border-radius: 16px;
     background: #ffffff;
     border: 1px solid rgba(12, 14, 22, 0.1);
     box-shadow: 0 6px 20px rgba(12, 14, 22, 0.06);
     max-width: 100%;
-}
-
-.rxa-fx-inline-rate {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.76rem;
-    color: rgba(12, 14, 22, 0.68);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.rxa-fx-inline-label strong {
-    color: #0d1117;
-    font-weight: 800;
+    box-sizing: border-box;
 }
 
 /* Hero Dark variant (for dark cinematic heroes & Signature dark sections) */
 .rxa-fx-hero-dark {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 5px 6px 5px 14px;
-    border-radius: 999px;
-    background: rgba(13, 17, 23, 0.62);
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 8px 7px 14px;
+    border-radius: 16px;
+    background: rgba(13, 17, 23, 0.68);
     border: 1px solid rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     max-width: 100%;
+    box-sizing: border-box;
 }
 
-.rxa-fx-hero-rate {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-size: 0.76rem;
-    color: rgba(255, 255, 255, 0.78);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+.rxa-fx-hero-dark .rxa-fx-row-banxico {
+    color: rgba(255, 255, 255, 0.62);
 }
 
-.rxa-fx-hero-label strong {
+.rxa-fx-hero-dark .rxa-fx-banxico-val {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.rxa-fx-hero-dark .rxa-fx-rxa-title {
+    color: #34d399;
+}
+
+.rxa-fx-hero-dark .rxa-fx-rxa-val {
     color: #ffffff;
-    font-weight: 800;
+}
+
+.rxa-fx-hero-dark .rxa-fx-discount-badge {
+    background: rgba(16, 185, 129, 0.22);
+    color: #34d399;
 }
 
 .rxa-fx-hero-dark .rxa-fx-pill--dark {
-    background: rgba(0, 0, 0, 0.3);
-    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.34);
+    border-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Boarding Pass (FloatingTicket) compact strip variant */
+/* Boarding Pass (FloatingTicket) compact card variant */
 .rxa-fx-ticket {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    padding: 6px 8px 6px 11px;
+    padding: 8px 9px 8px 11px;
     border-radius: 12px;
     background: rgba(15, 23, 42, 0.035);
     border: 1px solid rgba(15, 23, 42, 0.08);
+    box-sizing: border-box;
 }
 
-.rxa-fx-ticket-rate {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.rxa-fx-ticket .rxa-fx-row-banxico {
+    font-size: 0.66rem;
+}
+
+.rxa-fx-ticket .rxa-fx-row-rxa {
     font-size: 0.72rem;
-    color: #475569;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+    gap: 4px;
 }
 
-.rxa-fx-ticket-rate strong {
-    color: #0f172a;
-    font-weight: 800;
+.rxa-fx-ticket .rxa-fx-discount-badge {
+    font-size: 0.61rem;
+    padding: 2px 5px;
 }
 
 .rxa-fx-ticket .rxa-fx-btn {
-    padding: 4px 8px;
-    font-size: 0.68rem;
+    padding: 5px 7px;
+    font-size: 0.66rem;
+    gap: 4px;
 }
 
-/* Shared section header bar */
+.rxa-fx-ticket .rxa-fx-flag {
+    width: 13px;
+    height: 9px;
+}
+
+/* Shared section header bar & Signature row */
 .rxa-fx-section-bar {
     display: flex;
     align-items: center;
@@ -197,21 +265,78 @@
     margin-bottom: 0;
 }
 
-@media (max-width: 480px) {
-    .rxa-fx-inline,
-    .rxa-fx-hero-dark {
-        padding: 6px 8px;
-        gap: 7px;
-        border-radius: 18px;
+.rxa-fx-signature-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+}
+
+/* Mobile Responsive Polish */
+@media (max-width: 640px) {
+    .rxa-fx-eq {
+        display: none;
     }
 
-    .rxa-fx-inline-rate,
-    .rxa-fx-hero-rate {
+    .rxa-fx-inline,
+    .rxa-fx-hero-dark {
+        width: 100%;
+        max-width: 400px;
+        justify-content: space-between;
+        padding: 8px 10px 8px 12px;
+        gap: 8px;
+        border-radius: 14px;
+    }
+
+    .rxa-fx-row-banxico {
+        font-size: 0.67rem;
+    }
+
+    .rxa-fx-row-rxa {
         font-size: 0.72rem;
+        gap: 4px;
+    }
+
+    .rxa-fx-discount-badge {
+        font-size: 0.62rem;
+        padding: 2px 5px;
     }
 
     .rxa-fx-btn {
-        padding: 5px 8px;
+        padding: 6px 8px;
         font-size: 0.68rem;
+        gap: 4px;
+    }
+
+    .rxa-fx-section-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .rxa-fx-section-bar .rxa-fx-inline {
+        max-width: 100%;
+    }
+
+    .rxa-fx-signature-row {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 355px) {
+    .rxa-fx-inline,
+    .rxa-fx-hero-dark,
+    .rxa-fx-ticket {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .rxa-fx-pill {
+        width: 100%;
+    }
+
+    .rxa-fx-pill .rxa-fx-btn {
+        flex: 1;
+        justify-content: center;
     }
 }
